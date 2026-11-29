@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Reroute the five paired registrations at the Harbor military yard turnouts where the arms formed a bow tie. The wires approach side by side. After the two clamps the terminating wire crosses the through wire once on its way to the anchor. Each arm opposes its wire's lateral pull.
+- Restore the northern triangle entrance guy and counterweight to their former shaft. The compact portal's single and double registrations attach to opposite columns. Both single-wire registrations on the slim portal at the outer loop exit now use its own arm family.
+- Refit the western triangle portal and its narrower neighbour to clear the registration-arm insulators. The yard entrance terminations use separate masts on either side of the turnout.
+- Replace the first cantilever mast at the military office gate with an 8.2 m portal. Both wires run directly from this portal to the existing third mast, and the intermediate mast is removed.
+- Center the final military headshunt mast 2.2 m behind the buffer stop, using the park C siding-anchor arrangement. A single 43.4 m span reaches the mast. The outer return wire keeps its separate receiver on the quay.
+- Give each converging HB1500 contact wire its own registration arm at both Harbor military yard throats and at the southern merge of the approach triangle.
+- Electrify the Harbor military yard approach triangle, B4 through B8 and their outer loop with single-contact-wire 1500 V catenary. B1 through B3 stay unwired.
+- Move the western F1 portal behind signal D12 to clear its signal head.
+- Electrify Harbor passenger tracks F1-LP, F2-LP and F3-SP with HB750 trolley. On the western approach, a neutral-begin board faces each direction at the HB1500/HB750 changeover. F1 carries the wire under its footbridge. On F2 and F3, lower and raise boards mark a wire-free passage under the lower footbridge. The two tracks share an anchor mast on each side. Platform arches follow the canopy beams.
 - Feed the former FRC network from IMW1500. Replace neutral section C on the FRC approach to the CP triangle with continuous overhead. The Farm and OR approaches still have neutral sections, and FRC B1L retains its signed water-tower gap.
 - Integrate Knsgf's v2.9.0 FF passenger yard, including B1-LP, B2-LP, B3-SP, B4-SP and B5-SP, and the corresponding slim-gantry registration arms.
 - Verify SM track B1O against the published v2.9.0 scenery. All 927 objects in the SM station layout already match.

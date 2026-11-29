@@ -1,12 +1,12 @@
 {
-  "revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0",
+  "revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8",
   "base_commit": "ea4636819112d694c966f76fa345f8ce2ffd0bca",
   "accepted_archive": "Catenary_6m_Visual2.zip",
   "accepted_archive_sha256": "4b82e877c35c71f2e08ebcb94a5c223a8de067d733feff5919c952ad5cd2d9df",
   "accepted_archive_root": "Catenary_6m_Visual2/Scenery/",
-  "total_objects": 17428,
+  "total_objects": 18079,
   "total_layouts": 57,
-  "canonical_network_sha256": "68390ada83e971aceb7625ec359df4ba95517affce65dd86cf06b30f580bc2c1",
+  "canonical_network_sha256": "742a659053dc8f768605606a12fb9964778bf48c011db9810198357a14c2de7a",
   "added_assets": [
     "scenery_CP-CW[IMW].json",
     "scenery_CW-750.json",
@@ -39,6 +39,7 @@
     "scenery_HB-CS[HB].json",
     "scenery_HB-GF[HB].json",
     "scenery_HB-SM[HB].json",
+    "scenery_HB.json",
     "scenery_IME-FF[CME-IME].json",
     "scenery_IME-GF[CME-IME].json",
     "scenery_IMW-FF[IMW].json",
@@ -322,12 +323,14 @@
       }
     },
     "scenery_HB.json": {
-      "objects": 1107,
-      "sha256": "5dde2e7ee120e8f7b64debe562dc764465e356bf009b7c17803c25957841508c",
+      "objects": 1758,
+      "sha256": "e61ac3241b7f39f1b8ac01a869408174d469cabd57b5fcba0b9c9a2887f5fa6a",
       "meta_sha256": "5e74e5e7dad4142f22d8c8d28bc1c230a1938b97943272464cffe7e0400ff76d",
       "guid": "869e588074d244b48a57400e520db897",
       "wire_feeds": {
-        "HB1500": 329
+        "HB1500": 451,
+        "NEUTRAL": 7,
+        "HB750": 84
       }
     },
     "scenery_IME-FF[CME-IME].json": {
@@ -1115,7 +1118,7 @@
     "gf_station": "Accepted station geometry preserved",
     "raised_frame_poles_phase1": 161
   },
-  "verification_scope": "Active IMW refeed and v2.9.0 station update, with exact predecessor checks for GF/6 m, CP Visual3, IMW-MF Visual8, CW Visual7 and FRC Visual2.",
+  "verification_scope": "Active IMW refeed and v2.9.0 station update, with exact predecessor checks for GF/6 m, CP Visual3, IMW-MF Visual8, CW Visual7 and FRC Visual2. Includes Harbor passenger trolley, its supply transition and the HB1500 military yard and triangle.",
   "cp_approaches": {
     "revision": "cp-approaches-visual3",
     "base_commit": "76ee7444eea61904dc93cc2384793d5aa339fc54",
@@ -1378,5 +1381,267 @@
         "objects": 1320
       }
     }
+  },
+  "hb_passenger": {
+    "source_base": "e883dd09ef5b406f1ab6cf186b3d0a503b8932de",
+    "survey_sha256": "e92c4799545991b5297ea0a31f5ae06c11ad51e43421ca1570242c9fe61f1e5b",
+    "source_asset": "scenery_HB.json",
+    "source_object_count": 1107,
+    "source_canonical_sha256": "4c65367ea3e69229b323717897518e104a5be224b470f3f72fab0d9c0a15a4b8",
+    "edits": [
+      {
+        "index": 336,
+        "action": "replace",
+        "previous": {
+          "$type": "electric_sim.catenary.overhead_equipment+pole, electric_sim",
+          "orientation": {
+            "x": 0.0,
+            "y": -0.7053557,
+            "z": 0.0,
+            "w": 0.708853543
+          },
+          "x": 13043883,
+          "z": 3667298,
+          "y": 113.299706,
+          "pole_type": "Bridge",
+          "cantilever_on_near_side": true,
+          "cantilever_on_far_side": false,
+          "anchored": false,
+          "siding_anchor": false
+        }
+      }
+    ],
+    "new_objects": 289,
+    "passenger_tracks": [
+      "HB-F1LP",
+      "HB-F2LP",
+      "HB-F3SP"
+    ],
+    "photo_xz_m": [
+      13923.5205,
+      3565.874
+    ]
+  },
+  "hb_military": {
+    "feed": "HB1500",
+    "tracks": [
+      "HMB-B4S",
+      "HMB-B5O",
+      "HMB-B6O",
+      "HMB-B7I",
+      "HMB-B8O"
+    ],
+    "outer_loop_survey_track": 559,
+    "excluded_yard_tracks": [
+      1,
+      2,
+      3
+    ],
+    "new_objects": 362,
+    "edits": [
+      {
+        "index": 9,
+        "action": "replace",
+        "previous": {
+          "$type": "electric_sim.catenary.overhead_equipment+pole, electric_sim",
+          "orientation": {
+            "x": 0.0,
+            "y": 0.510549664,
+            "z": 0.0,
+            "w": -0.859848261
+          },
+          "x": 12421716,
+          "z": 3392852,
+          "y": 113.314774,
+          "pole_type": "Bridge",
+          "cantilever_on_near_side": true,
+          "cantilever_on_far_side": false,
+          "anchored": false,
+          "siding_anchor": false
+        }
+      },
+      {
+        "index": 55,
+        "action": "replace",
+        "previous": {
+          "$type": "electric_sim.catenary.overhead_equipment+pole, electric_sim",
+          "orientation": {
+            "x": 0.0,
+            "y": -0.5816223,
+            "z": 0.0,
+            "w": 0.813459
+          },
+          "x": 12454393,
+          "z": 3378431,
+          "y": 113.29612,
+          "pole_type": "Ground",
+          "cantilever_on_near_side": true,
+          "cantilever_on_far_side": false,
+          "anchored": false,
+          "siding_anchor": false
+        }
+      },
+      {
+        "index": 56,
+        "action": "replace",
+        "previous": {
+          "$type": "electric_sim.catenary.overhead_equipment+gantry, electric_sim",
+          "tracks": 2,
+          "orientation": {
+            "x": 0.0,
+            "y": -0.5816223,
+            "z": 0.0,
+            "w": 0.813459
+          },
+          "x": 12454393,
+          "z": 3378431,
+          "y": 113.29612,
+          "stretch": 0.9
+        }
+      },
+      {
+        "index": 57,
+        "action": "replace",
+        "previous": {
+          "$type": "electric_sim.catenary.overhead_equipment+pole, electric_sim",
+          "orientation": {
+            "x": 0.0,
+            "y": -0.440216452,
+            "z": 0.0,
+            "w": 0.897891641
+          },
+          "x": 12399028,
+          "z": 3407793,
+          "y": 113.2734,
+          "pole_type": "Bridge",
+          "cantilever_on_near_side": true,
+          "cantilever_on_far_side": false,
+          "anchored": false,
+          "siding_anchor": false
+        }
+      },
+      {
+        "index": 197,
+        "action": "replace",
+        "previous": {
+          "$type": "electric_sim.catenary.overhead_equipment+pole, electric_sim",
+          "orientation": {
+            "x": 0.0,
+            "y": -0.5816223,
+            "z": 0.0,
+            "w": 0.813459
+          },
+          "x": 12454393,
+          "z": 3378435,
+          "y": 113.29612,
+          "pole_type": "Bracket",
+          "cantilever_on_near_side": true,
+          "cantilever_on_far_side": false,
+          "anchored": false,
+          "siding_anchor": false
+        }
+      },
+      {
+        "index": 198,
+        "action": "replace",
+        "previous": {
+          "$type": "electric_sim.catenary.overhead_equipment+pole, electric_sim",
+          "orientation": {
+            "x": 0.0,
+            "y": -0.9863625,
+            "z": 0.0,
+            "w": 0.164587647
+          },
+          "x": 12585719,
+          "z": 3444044,
+          "y": 113.306076,
+          "pole_type": "Bracket",
+          "cantilever_on_near_side": true,
+          "cantilever_on_far_side": false,
+          "anchored": false,
+          "siding_anchor": false
+        }
+      },
+      {
+        "index": 212,
+        "action": "replace",
+        "previous": {
+          "$type": "electric_sim.catenary.overhead_equipment+cantilever, electric_sim",
+          "cantilever_type": "Inner",
+          "steady_arm_type": "gantry",
+          "orientation": {
+            "x": 0.0,
+            "y": -0.5816223,
+            "z": 0.0,
+            "w": 0.813459
+          },
+          "x": 12454393,
+          "z": 3378435,
+          "y": 113.29612,
+          "dual_wire": true,
+          "wire_attached": true
+        }
+      },
+      {
+        "index": 213,
+        "action": "replace",
+        "previous": {
+          "$type": "electric_sim.catenary.overhead_equipment+cantilever, electric_sim",
+          "cantilever_type": "Outer",
+          "steady_arm_type": "tunnel",
+          "orientation": {
+            "x": 0.0,
+            "y": 0.510549664,
+            "z": 0.0,
+            "w": -0.859848261
+          },
+          "x": 12421716,
+          "z": 3392852,
+          "y": 113.314774,
+          "dual_wire": true,
+          "wire_attached": true
+        }
+      },
+      {
+        "index": 245,
+        "action": "replace",
+        "previous": {
+          "$type": "electric_sim.catenary.overhead_equipment+wire, electric_sim",
+          "length": 35.766922,
+          "previous_pole_vertical_offset": 0.01865387,
+          "substation": "HB1500",
+          "orientation": {
+            "x": 0.0,
+            "y": -0.546052,
+            "z": 0.0,
+            "w": 0.8377513
+          },
+          "x": 12454296,
+          "z": 3378151,
+          "y": 113.29612,
+          "wire_type": "plain_dual"
+        }
+      },
+      {
+        "index": 246,
+        "action": "replace",
+        "previous": {
+          "$type": "electric_sim.catenary.overhead_equipment+wire, electric_sim",
+          "length": 19.0303,
+          "previous_pole_vertical_offset": 0.0048828125,
+          "substation": "HB1500",
+          "orientation": {
+            "x": 0.0,
+            "y": -0.612780333,
+            "z": 0.0,
+            "w": 0.790253341
+          },
+          "x": 12472727,
+          "z": 3373413,
+          "y": 113.291237,
+          "wire_type": "plain_dual"
+        }
+      }
+    ]
   }
 }

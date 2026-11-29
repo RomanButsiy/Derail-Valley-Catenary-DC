@@ -10,6 +10,9 @@ A2/A3 service tracks, with neutral sections towards CP and SM. The FRC route
 connects the Farm, the CP triangle and OR. At FRC, B1L has a signed wire gap
 at the water tower, and the third through track has continuous 1500 V overhead.
 
+At Harbor, passenger tracks F1–F3 use 750 V trolley. The military approach triangle,
+yard tracks B4–B8 and the outer loop use the HB1500 supply. B1–B3 are unwired.
+
 [**Download from Releases**](https://github.com/RomanButsiy/Derail-Valley-Catenary-DC/releases)
 
 ## Installation

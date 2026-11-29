@@ -81,6 +81,18 @@ def run(upstream=None):
     changed = [name for name, digest in imported.items()
                if not (ROOT/name).is_file() or sha(ROOT/name) != digest]
     check(not changed, 'Station layouts and gantry assets match their pinned upstream files', changed)
+    quay_models = [('WireSingleQuayEnd', 'wire_single_quay_end', 'end_anchor_single_quay'),
+                   ('WireSingleQuayReturn', 'wire_single_quay_return', 'end_anchor_single_quay_return')]
+    for prefab, mesh, _ in quay_models:
+        for asset in (cat/'Wires'/(prefab+'.prefab'), cat/'Mesh/Wires'/(mesh+'.obj')):
+            relative = asset.relative_to(ROOT).as_posix()
+            additions.update([relative, relative+'.meta'])
+    wire_catalog = (cat/'wires.csv').relative_to(ROOT).as_posix()
+    revisions.add(wire_catalog)
+    catalog_lines = (ROOT/wire_catalog).read_bytes().splitlines(keepends=True)
+    original_catalog = b''.join(catalog_lines[:-len(quay_models)])
+    check(hashlib.sha256(original_catalog).hexdigest() == original[wire_catalog],
+          'Original wire catalog preserved byte-for-byte before quay additions')
     retained=[p for p in cat.rglob('*') if p.is_file() and p.relative_to(ROOT).as_posix() not in additions | revisions]
     release_result=verify_network_release.verify(ROOT)
     check(release_result['passed'],'Current network and historical accepted layouts verified',release_result)
@@ -114,6 +126,11 @@ def run(upstream=None):
             for col in ['Asset','FixedPartAsset']:
                 if row.get(col) and not (cat/(row[col]+'.prefab')).is_file():missing.append((name,row[col]))
     check(not missing,'CSV prefab assets all present',missing)
+    stock_anchor = next(row for row in tables['wires'] if row['Type'] == 'end_anchor_single')
+    expected_quay = [dict(stock_anchor, Type=kind, Template=prefab, Asset='Wires/'+prefab)
+                     for prefab, _, kind in quay_models]
+    check(tables['wires'][-len(quay_models):] == expected_quay,
+          'Both quay wire types preserve stock anchor hardware and electrical properties')
     check({'plain_half1_single','plain_half2_single','wall_anchor_half_single'}<={x['Type'] for x in tables['wires']},'New half-section families retained')
     check(any(x['SteadyArmType']=='intermediate' for x in tables['cantilevers']),'Special intermediate steady-arm assets retained')
     layouts=sorted((cat/'Scenery').glob('*.json')); objects=[]; malformed=[]
