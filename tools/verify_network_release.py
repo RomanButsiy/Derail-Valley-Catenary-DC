@@ -99,6 +99,7 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
     historic_payloads = payloads.copy()
     historic_layouts = layouts.copy()
     releases = (
+        ('CS', 'cs_yards', 'pre_cs_yards.json.gz', None),
         ('IMW refeed', 'imw_refeed', 'pre_imw_refeed.json.gz', None),
         ('FRC', 'frc', 'pre_frc_visual2.json.gz', frc_accepted_zip),
         ('CW', 'cw', 'pre_cw_visual7.json.gz', cw_accepted_zip),
@@ -109,7 +110,7 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
         for name, entry in release_sources.items():
             if (name not in historic_layouts or sha(historic_payloads[name]) != entry['sha256']
                     or len(historic_layouts[name]) != entry['objects']):
-                errors.append(f'{label} review payload differs: {name}' if key == 'imw_refeed'
+                errors.append(f'{label} review payload differs: {name}' if key in ('imw_refeed', 'cs_yards')
                               else f'Accepted {label} payload differs: {name}')
         if archive_path is not None:
             if not release or sha(Path(archive_path).read_bytes()) != release['accepted_archive_sha256']:

@@ -81,18 +81,32 @@ def run(upstream=None):
     changed = [name for name, digest in imported.items()
                if not (ROOT/name).is_file() or sha(ROOT/name) != digest]
     check(not changed, 'Station layouts and gantry assets match their pinned upstream files', changed)
-    quay_models = [('WireSingleQuayEnd', 'wire_single_quay_end', 'end_anchor_single_quay'),
-                   ('WireSingleQuayReturn', 'wire_single_quay_return', 'end_anchor_single_quay_return')]
-    for prefab, mesh, _ in quay_models:
+    anchor_models = [
+        ('WireSingleQuayEnd', 'wire_single_quay_end', 'end_anchor_single_quay', 'end_anchor_single'),
+        ('WireSingleQuayReturn', 'wire_single_quay_return', 'end_anchor_single_quay_return', 'end_anchor_single'),
+        ('WireDualTrimmedEnd', 'wire_dual_trimmed_end', 'end_anchor_dual_trimmed', 'end_anchor_dual'),
+    ]
+    bridge_wire = ('WireDualUnderdeck', 'wire_dual_underdeck', 'plain_dual_underdeck', 'plain_dual')
+    wire_additions = [*anchor_models, bridge_wire]
+    for prefab, mesh, _, _ in wire_additions:
         for asset in (cat/'Wires'/(prefab+'.prefab'), cat/'Mesh/Wires'/(mesh+'.obj')):
             relative = asset.relative_to(ROOT).as_posix()
             additions.update([relative, relative+'.meta'])
     wire_catalog = (cat/'wires.csv').relative_to(ROOT).as_posix()
     revisions.add(wire_catalog)
     catalog_lines = (ROOT/wire_catalog).read_bytes().splitlines(keepends=True)
-    original_catalog = b''.join(catalog_lines[:-len(quay_models)])
+    original_catalog = b''.join(catalog_lines[:-len(wire_additions)])
     check(hashlib.sha256(original_catalog).hexdigest() == original[wire_catalog],
-          'Original wire catalog preserved byte-for-byte before quay additions')
+          'Original wire catalog preserved byte-for-byte before the anchor and footbridge additions')
+    for asset in (cat/'Platforms/PedestrianBridgeInsulatorsUnderdeck.prefab',
+                  cat/'Mesh/Platforms/bridge_insulators_underdeck.obj'):
+        relative = asset.relative_to(ROOT).as_posix()
+        additions.update([relative, relative+'.meta'])
+    pole_catalog = (cat/'poles.csv').relative_to(ROOT).as_posix()
+    revisions.add(pole_catalog)
+    pole_lines = (ROOT/pole_catalog).read_bytes().splitlines(keepends=True)
+    check(hashlib.sha256(b''.join(pole_lines[:-1])).hexdigest() == original[pole_catalog],
+          'Original pole catalog preserved before the local footbridge variant')
     retained=[p for p in cat.rglob('*') if p.is_file() and p.relative_to(ROOT).as_posix() not in additions | revisions]
     release_result=verify_network_release.verify(ROOT)
     check(release_result['passed'],'Current network and historical accepted layouts verified',release_result)
@@ -126,11 +140,15 @@ def run(upstream=None):
             for col in ['Asset','FixedPartAsset']:
                 if row.get(col) and not (cat/(row[col]+'.prefab')).is_file():missing.append((name,row[col]))
     check(not missing,'CSV prefab assets all present',missing)
-    stock_anchor = next(row for row in tables['wires'] if row['Type'] == 'end_anchor_single')
-    expected_quay = [dict(stock_anchor, Type=kind, Template=prefab, Asset='Wires/'+prefab)
-                     for prefab, _, kind in quay_models]
-    check(tables['wires'][-len(quay_models):] == expected_quay,
-          'Both quay wire types preserve stock anchor hardware and electrical properties')
+    stock_bridge = next(row for row in tables['poles'] if row['Template'] == 'PedestrianBridgeInsulators')
+    check(tables['poles'][-1] == dict(stock_bridge, Kind='underdeck', Template='PedestrianBridgeInsulatorsUnderdeck',
+                                      Asset='Platforms/PedestrianBridgeInsulatorsUnderdeck'),
+          'Underdeck footbridge uses the original placement and registration properties')
+    wire_types = {row['Type']: row for row in tables['wires']}
+    expected_wires = [dict(wire_types[stock], Type=kind, Template=prefab, Asset='Wires/'+prefab)
+                        for prefab, _, kind, stock in wire_additions]
+    check(tables['wires'][-len(wire_additions):] == expected_wires,
+          'Quay, short anchor and underdeck spans preserve their matching stock electrical properties')
     check({'plain_half1_single','plain_half2_single','wall_anchor_half_single'}<={x['Type'] for x in tables['wires']},'New half-section families retained')
     check(any(x['SteadyArmType']=='intermediate' for x in tables['cantilevers']),'Special intermediate steady-arm assets retained')
     layouts=sorted((cat/'Scenery').glob('*.json')); objects=[]; malformed=[]

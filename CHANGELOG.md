@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fit the underdeck-only insulator to City South A1/A2 and Harbor F1. Lower the City South mounts and the messenger at the two crossings by 0.13145 m to match the Harbor mounting depth. Keep the double contact strands at their accepted height.
+
+- Electrify City South passenger A1 and yard tracks B1/B2 on CMS1500. A1, A2 and B2 use double contact wire. B1 and the passenger crossover use single wire. The western main runs onto A1. The A2 run-off terminates on the left, and the crossover anchors to the existing exit-signal mast without ground stays.
+- Restore the original A1/A2 platform wire profile. At each footbridge assembly the messenger sits on three insulator plates and both contact strands run below. Set the twelve platform mast tops to the ordinary cantilever clearance. Join the two A2 approach spans at the existing curved-track mast west of the platform.
+- Move the B1 mast and guy foundations clear of the turnout and lever.
+- Replace the eastern portal with a one-column half-gantry carrying two separate registrations. Remove the intermediate mast and terminate the two facing anchor spans on their nearer masts, using a short-span variant with the stock fixed end.
+
 - Reroute the five paired registrations at the Harbor military yard turnouts where the arms formed a bow tie. The wires approach side by side. After the two clamps the terminating wire crosses the through wire once on its way to the anchor. Each arm opposes its wire's lateral pull.
 - Restore the northern triangle entrance guy and counterweight to their former shaft. The compact portal's single and double registrations attach to opposite columns. Both single-wire registrations on the slim portal at the outer loop exit now use its own arm family.
 - Refit the western triangle portal and its narrower neighbour to clear the registration-arm insulators. The yard entrance terminations use separate masts on either side of the turnout.

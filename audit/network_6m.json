@@ -1,12 +1,12 @@
 {
-  "revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8",
+  "revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4",
   "base_commit": "ea4636819112d694c966f76fa345f8ce2ffd0bca",
   "accepted_archive": "Catenary_6m_Visual2.zip",
   "accepted_archive_sha256": "4b82e877c35c71f2e08ebcb94a5c223a8de067d733feff5919c952ad5cd2d9df",
   "accepted_archive_root": "Catenary_6m_Visual2/Scenery/",
-  "total_objects": 18079,
+  "total_objects": 18212,
   "total_layouts": 57,
-  "canonical_network_sha256": "742a659053dc8f768605606a12fb9964778bf48c011db9810198357a14c2de7a",
+  "canonical_network_sha256": "e9febf1efb1efcda55139b5ed6a76c5f9f06af96b8ea15451a04970b328b6eae",
   "added_assets": [
     "scenery_CP-CW[IMW].json",
     "scenery_CW-750.json",
@@ -131,7 +131,7 @@
     },
     "scenery_CS-CMS.json": {
       "objects": 702,
-      "sha256": "2b61943fe9ed71f798435d4372fe07b6483c5cfc4b8a2c7723b14a4773e1fd52",
+      "sha256": "1aefcbbb054af2756ad0594bd5db97fcbc108e51dfda884875eaa393fee6449d",
       "meta_sha256": "c4a5e20c16275e3b7664c93cf9b5d3e762e34089c9bd2140236c6a93469485eb",
       "guid": "d8fe68f3666f5a979903eee44ec9cbc6",
       "wire_feeds": {
@@ -139,21 +139,21 @@
       }
     },
     "scenery_CS-HB[CMS].json": {
-      "objects": 212,
-      "sha256": "615893536fda96d5a0fa2e6a35f612f516e771e365894fb41ee6145046cd8fa1",
+      "objects": 204,
+      "sha256": "3f581ed32bb3b95f8e73ee4120daf19ec5ddbfcdf803e217df760f0653257d9a",
       "meta_sha256": "f2235abe6565b48898c204860b2b3379ddc2dbc32121c0b814d164bd9802dfc3",
       "guid": "df930860224851bfb2566762f83f069b",
       "wire_feeds": {
-        "CMS1500": 71
+        "CMS1500": 68
       }
     },
     "scenery_CS.json": {
-      "objects": 76,
-      "sha256": "78c0f4d23594db24fd33a1b6a53ee10bf16b465e93f1a670aa60cea25563481b",
+      "objects": 217,
+      "sha256": "885a6b392f64822907acfa665f8007c2228b084b5204e34bb506bfb56ddc8fb0",
       "meta_sha256": "4f4ed4740a23d1b335241eed629b2f4161813cac55ba6cb3d504d8a712effdc1",
       "guid": "7d133d777c8e52fc8692837cffc5c1ac",
       "wire_feeds": {
-        "CMS1500": 25
+        "CMS1500": 74
       }
     },
     "scenery_CW-750.json": {
@@ -324,7 +324,7 @@
     },
     "scenery_HB.json": {
       "objects": 1758,
-      "sha256": "e61ac3241b7f39f1b8ac01a869408174d469cabd57b5fcba0b9c9a2887f5fa6a",
+      "sha256": "92fcab3e8e8d2b83cb9b924899e63a6593185f9ceb9084e06b748062a8e5dbd2",
       "meta_sha256": "5e74e5e7dad4142f22d8c8d28bc1c230a1938b97943272464cffe7e0400ff76d",
       "guid": "869e588074d244b48a57400e520db897",
       "wire_feeds": {
@@ -1643,5 +1643,63 @@
         }
       }
     ]
+  },
+  "cs_yards": {
+    "revision": "cs-a1-b12-visual4",
+    "base_commit": "96c4428368c00a89689777f39d2de61b1424c689",
+    "supply": "CMS1500",
+    "working_wire": {
+      "CS-A1LP": "plain_dual",
+      "CS-B1I": "plain_single",
+      "A2-A1 crossover": "plain_single",
+      "#Y-#S25#T (B2)": "plain_dual"
+    },
+    "replaced_assets": [
+      "scenery_CS.json",
+      "scenery_CS-CMS.json",
+      "scenery_CS-HB[CMS].json",
+      "scenery_HB.json"
+    ],
+    "predecessor_sha256": "13a2b41b48e74d2ff8205a7c25ca31ce87077f53e16bce9793574b3a33575111",
+    "previous_layouts_sha256": {
+      "scenery_CS.json": "78c0f4d23594db24fd33a1b6a53ee10bf16b465e93f1a670aa60cea25563481b",
+      "scenery_CS-CMS.json": "2b61943fe9ed71f798435d4372fe07b6483c5cfc4b8a2c7723b14a4773e1fd52",
+      "scenery_CS-HB[CMS].json": "615893536fda96d5a0fa2e6a35f612f516e771e365894fb41ee6145046cd8fa1",
+      "scenery_HB.json": "e61ac3241b7f39f1b8ac01a869408174d469cabd57b5fcba0b9c9a2887f5fa6a"
+    },
+    "sources": {
+      "scenery_CS.json": {
+        "objects": 217,
+        "sha256": "885a6b392f64822907acfa665f8007c2228b084b5204e34bb506bfb56ddc8fb0",
+        "wire_feeds": {
+          "CMS1500": 74
+        }
+      },
+      "scenery_CS-CMS.json": {
+        "objects": 702,
+        "sha256": "1aefcbbb054af2756ad0594bd5db97fcbc108e51dfda884875eaa393fee6449d",
+        "wire_feeds": {
+          "CMS1500": 234
+        }
+      },
+      "scenery_CS-HB[CMS].json": {
+        "objects": 204,
+        "sha256": "3f581ed32bb3b95f8e73ee4120daf19ec5ddbfcdf803e217df760f0653257d9a",
+        "wire_feeds": {
+          "CMS1500": 68
+        }
+      },
+      "scenery_HB.json": {
+        "objects": 1758,
+        "sha256": "92fcab3e8e8d2b83cb9b924899e63a6593185f9ceb9084e06b748062a8e5dbd2",
+        "wire_feeds": {
+          "HB1500": 451,
+          "NEUTRAL": 7,
+          "HB750": 84
+        }
+      }
+    },
+    "survey_archive_sha256": "2f0ba0a716e961f18af61ddae747ca844d01ef7662ec2482351aada3f9a7cb01",
+    "game_tested": false
   }
 }

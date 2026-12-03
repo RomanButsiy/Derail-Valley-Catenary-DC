@@ -10,6 +10,14 @@ A2/A3 service tracks, with neutral sections towards CP and SM. The FRC route
 connects the Farm, the CP triangle and OR. At FRC, B1L has a signed wire gap
 at the water tower, and the third through track has continuous 1500 V overhead.
 
+At City South, both passenger platform tracks and yard tracks B1 and B2 have
+continuous 1500 V overhead through both throats. A1, A2 and B2 use double
+contact wire. B1 and the passenger crossover use single contact wire. At the
+footbridge the insulators support the messenger above each pair of contact wires.
+The three underdeck hangers on A1, A2 and Harbor F1 use the same mounting
+depth relative to their walkways. Their six unused horizontal insulators and
+two side plates are omitted.
+
 At Harbor, passenger tracks F1–F3 use 750 V trolley. The military approach triangle,
 yard tracks B4–B8 and the outer loop use the HB1500 supply. B1–B3 are unwired.
 

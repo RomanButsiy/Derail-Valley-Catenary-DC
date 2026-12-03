@@ -36,7 +36,44 @@ class NetworkReleaseTests(unittest.TestCase):
         shutil.copy2(ROOT / 'audit/pre_cw_visual7.json.gz', self.root / 'audit/pre_cw_visual7.json.gz')
         shutil.copy2(ROOT / 'audit/pre_frc_visual2.json.gz', self.root / 'audit/pre_frc_visual2.json.gz')
         shutil.copy2(ROOT / 'audit/pre_imw_refeed.json.gz', self.root / 'audit/pre_imw_refeed.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_cs_yards.json.gz', self.root / 'audit/pre_cs_yards.json.gz')
         shutil.copytree(ROOT / SCENERY, self.root / SCENERY)
+
+    def test_cs_yards_restore_previous_layouts(self):
+        info = json.loads((self.root / 'audit/network_6m.json').read_bytes())['cs_yards']
+        path = self.root / 'audit/pre_cs_yards.json.gz'
+        before = json.loads(gzip.decompress(path.read_bytes()))
+        self.assertEqual(set(before), set(info['replaced_assets']))
+        for name, data in before.items():
+            self.assertEqual(sha(data.encode()), info['previous_layouts_sha256'][name])
+        path.write_bytes(b'broken')
+        self.assertTrue(any('Invalid pre-CS snapshot' in e for e in verify(self.root)['errors']))
+
+    def test_underdeck_footbridges_are_scoped_to_cs_and_harbor(self):
+        mounts = []
+        bridge_spans = []
+        for path in (self.root / SCENERY).glob('*.json'):
+            for row in json.loads(path.read_bytes()):
+                if row.get('wire_type') == 'plain_dual_underdeck':
+                    bridge_spans.append((path.name, row))
+                if row.get('kind') == 'underdeck':
+                    self.assertEqual(row['pole_type'], 'BridgeInsulators')
+                    mounts.append((path.name, row['x'], row['z'], round(row['y'], 6)))
+        self.assertEqual(sorted(mounts), [
+            ('scenery_CS.json', 9789480, 1357917, 135.342664),
+            ('scenery_CS.json', 9789480, 1370782, 135.342664),
+            ('scenery_HB.json', 13582664, 3560688, 112.812),
+        ])
+        self.assertEqual(len(bridge_spans), 2)
+        for name, span in bridge_spans:
+            self.assertEqual((name, span['substation']), ('scenery_CS.json', 'CMS1500'))
+            x0, x1 = sorted(p[0] for p in wire_endpoints(span))
+            self.assertLess(x0, 9789.480)
+            self.assertGreater(x1, 9789.480)
+            self.assertAlmostEqual(span['length'], 40.0, delta=0.02)
+        for name, _, _, height in mounts:
+            deck_origin = 136.1 if name == 'scenery_CS.json' else 113.569336
+            self.assertAlmostEqual(deck_origin - height, 0.757336, places=5)
 
     def harbor_additions(self):
         release = json.loads((self.root / 'audit/network_6m.json').read_bytes())
