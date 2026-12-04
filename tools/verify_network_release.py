@@ -15,6 +15,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENERY = Path('unity_project/Assets/Catenary/Scenery')
+# The shared triangle and neutral overlap also use these older scene names.
+GF_SHARED_APPROACHES = {'scenery_FF-SM[FF].json', 'scenery_SM-FF[SM].json', 'scenery_[FF]![SM].json'}
 
 
 def sha(data):
@@ -98,7 +100,18 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
     # CW and FRC both include scenery_CW-MF[CP].json with different contents.
     historic_payloads = payloads.copy()
     historic_layouts = layouts.copy()
+    gf_station_bases = {'gf_visual11': 'GF Visual10', 'gf_visual12': 'GF Visual11',
+                        'gf_visual13': 'GF Visual12', 'gf_visual14': 'GF Visual13',
+                        'gf_visual15': 'GF Visual14', 'gf_visual16': 'GF Visual15', 'gf_visual17': 'GF Visual16'}
     releases = (
+        ('GF station final', 'gf_visual17', 'pre_gf_visual17.json.gz', None),
+        ('GF station Visual16', 'gf_visual16', 'pre_gf_visual16.json.gz', None),
+        ('GF station Visual15', 'gf_visual15', 'pre_gf_visual15.json.gz', None),
+        ('GF station Visual14', 'gf_visual14', 'pre_gf_visual14.json.gz', None),
+        ('GF station Visual13', 'gf_visual13', 'pre_gf_visual13.json.gz', None),
+        ('GF station Visual12', 'gf_visual12', 'pre_gf_visual12.json.gz', None),
+        ('GF station', 'gf_visual11', 'pre_gf_visual11.json.gz', None),
+        ('GF', 'gf_visual10', 'pre_gf_visual10.json.gz', None),
         ('CS', 'cs_yards', 'pre_cs_yards.json.gz', None),
         ('IMW refeed', 'imw_refeed', 'pre_imw_refeed.json.gz', None),
         ('FRC', 'frc', 'pre_frc_visual2.json.gz', frc_accepted_zip),
@@ -110,7 +123,7 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
         for name, entry in release_sources.items():
             if (name not in historic_layouts or sha(historic_payloads[name]) != entry['sha256']
                     or len(historic_layouts[name]) != entry['objects']):
-                errors.append(f'{label} review payload differs: {name}' if key in ('imw_refeed', 'cs_yards')
+                errors.append(f'{label} review payload differs: {name}' if key in ('imw_refeed', 'cs_yards', 'gf_visual10', *gf_station_bases)
                               else f'Accepted {label} payload differs: {name}')
         if archive_path is not None:
             if not release or sha(Path(archive_path).read_bytes()) != release['accepted_archive_sha256']:
@@ -134,9 +147,24 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
                 prior = json.loads(gzip.decompress(data))
                 if set(prior) != set(release['replaced_assets']) or not set(prior) <= release_sources.keys():
                     raise ValueError('unexpected inventory')
+                if key in gf_station_bases:
+                    if set(prior) != {'scenery_GF.json'} or set(prior) != set(release_sources):
+                        raise ValueError('unexpected GF station inventory')
+                    if {k: sha(v.encode()) for k, v in prior.items()} != release['previous_layouts_sha256']:
+                        raise ValueError(f'{gf_station_bases[key]} station bytes differ')
+                if key == 'gf_visual10':
+                    if (set(prior) != set(release_sources) or 'scenery_GF.json' not in prior
+                            or any('GF' not in name and name not in GF_SHARED_APPROACHES for name in prior)):
+                        raise ValueError('unexpected GF scenery inventory')
+                    if {k: sha(v.encode()) for k, v in prior.items()} != release['previous_layouts_sha256']:
+                        raise ValueError('CS-HB Visual4 scenery bytes differ')
                 for name, text in prior.items():
                     historic_payloads[name] = text.encode('utf-8')
                     historic_layouts[name] = json.loads(text)
+                if key in ('gf_visual10', *gf_station_bases) and (
+                        sum(map(len, historic_layouts.values())) != release['previous_objects']
+                        or network_digest(historic_layouts) != release['previous_network_sha256']):
+                    raise ValueError(f"{gf_station_bases.get(key, 'CS-HB Visual4')} network differs")
             except (OSError, EOFError, ValueError, TypeError, KeyError) as ex:
                 errors.append(f'Invalid pre-{label} snapshot: {ex}')
 
@@ -267,6 +295,14 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
                 cw_archive_comparison=cw_accepted_zip is not None,
                 frc_sources_verified=len(info.get('frc', {}).get('sources', {})),
                 frc_archive_comparison=frc_accepted_zip is not None,
+                gf_visual17_station_sources_verified=len(info.get('gf_visual17', {}).get('sources', {})),
+                gf_visual16_station_sources_verified=len(info.get('gf_visual16', {}).get('sources', {})),
+                gf_visual15_station_sources_verified=len(info.get('gf_visual15', {}).get('sources', {})),
+                gf_visual14_station_sources_verified=len(info.get('gf_visual14', {}).get('sources', {})),
+                gf_visual13_station_sources_verified=len(info.get('gf_visual13', {}).get('sources', {})),
+                gf_visual12_station_sources_verified=len(info.get('gf_visual12', {}).get('sources', {})),
+                gf_station_sources_verified=len(info.get('gf_visual11', {}).get('sources', {})),
+                gf_sources_verified=len(info.get('gf_visual10', {}).get('sources', {})),
                 errors=errors)
 
 

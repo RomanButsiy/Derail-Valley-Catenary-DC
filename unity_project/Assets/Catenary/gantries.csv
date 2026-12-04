@@ -5,3 +5,4 @@ Gantry3Tracks,Gantries/Gantry3Tracks,slim,13.26,3,2.2,default,Ground,default,Bra
 Gantry4Tracks,Gantries/Gantry4Tracks,slim,17.56,4,2.2,default,Ground,default,Bracket,FALSE
 GantryTruss6Tracks,Gantries/GantryTruss6Tracks,truss,26.235,6,2.2,default,Ground,default,TrussBracket,FALSE
 ,,invisible,8.86,0,0,default,Ground,default,Bracket,TRUE
+YardHalfGantry,Gantries/Gantry1HalfTracks,slim_separate_foot,8.86,1,2.2,separate_foot,Ground,default,Bracket,FALSE

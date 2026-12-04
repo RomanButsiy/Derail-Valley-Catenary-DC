@@ -10,6 +10,8 @@ A2/A3 service tracks, with neutral sections towards CP and SM. The FRC route
 connects the Farm, the CP triangle and OR. At FRC, B1L has a signed wire gap
 at the water tower, and the third through track has continuous 1500 V overhead.
 
+At Goods Factory, passenger tracks C1–C3 and receiving tracks D2–D7 use GF1100 trolley. Both outer loading roads under the portal crane have GF1100 side rails. The GF1500 overhead reaches the western approach to the outer loading road. D1S stays unwired.
+
 At City South, both passenger platform tracks and yard tracks B1 and B2 have
 continuous 1500 V overhead through both throats. A1, A2 and B2 use double
 contact wire. B1 and the passenger crossover use single contact wire. At the

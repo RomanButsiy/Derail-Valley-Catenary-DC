@@ -2,7 +2,7 @@
   "project": "Derail-Valley-Catenary-DC",
   "version": "0.3.0",
   "source_commit": "4d1a6a691415b6f08f9a76fbafdc8357485e277a",
-  "passed": 79,
+  "passed": 84,
   "failed": 0,
   "checks": [
     {
@@ -71,12 +71,22 @@
       "detail": []
     },
     {
-      "check": "Station layouts and gantry assets match their pinned upstream files",
+      "check": "Station layouts and imported gantry assets and catalog prefixes match the pinned upstream",
       "pass": true,
       "detail": []
     },
     {
+      "check": "Original gantry definitions precede the GF half-portal variant",
+      "pass": true,
+      "detail": null
+    },
+    {
       "check": "Original wire catalog preserved byte-for-byte before the anchor and footbridge additions",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "Single guy and its catalog entry match the reviewed mesh, with all original entries preserved",
       "pass": true,
       "detail": null
     },
@@ -90,9 +100,9 @@
       "pass": true,
       "detail": {
         "passed": true,
-        "revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4",
+        "revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12_gf-station-visual13_gf-station-visual14_gf-station-visual15_gf-station-visual16_gf-station-visual17",
         "layouts": 57,
-        "objects": 18212,
+        "objects": 18556,
         "reconstructed_overlays": 28,
         "direct_archive_comparison": false,
         "cp_approach_sources_verified": 8,
@@ -104,6 +114,14 @@
         "cw_archive_comparison": false,
         "frc_sources_verified": 4,
         "frc_archive_comparison": false,
+        "gf_visual17_station_sources_verified": 1,
+        "gf_visual16_station_sources_verified": 1,
+        "gf_visual15_station_sources_verified": 1,
+        "gf_visual14_station_sources_verified": 1,
+        "gf_visual13_station_sources_verified": 1,
+        "gf_visual12_station_sources_verified": 1,
+        "gf_station_sources_verified": 1,
+        "gf_sources_verified": 11,
         "errors": []
       }
     },
@@ -115,7 +133,7 @@
     {
       "check": "All retained catenary assets/meta files byte-identical to upload",
       "pass": true,
-      "detail": 545
+      "detail": 543
     },
     {
       "check": "Both upstream license texts preserved byte-for-byte",
@@ -150,22 +168,22 @@
     {
       "check": "CSV schema poles",
       "pass": true,
-      "detail": 7
+      "detail": 8
     },
     {
       "check": "CSV schema wires",
       "pass": true,
-      "detail": 26
+      "detail": 27
     },
     {
       "check": "CSV schema cantilevers",
       "pass": true,
-      "detail": 57
+      "detail": 58
     },
     {
       "check": "CSV schema gantries",
       "pass": true,
-      "detail": 6
+      "detail": 7
     },
     {
       "check": "CSV schema side_poles",
@@ -175,7 +193,7 @@
     {
       "check": "CSV schema miscellaneous",
       "pass": true,
-      "detail": 16
+      "detail": 17
     },
     {
       "check": "CSV prefab assets all present",
@@ -189,6 +207,21 @@
     },
     {
       "check": "Quay, short anchor and underdeck spans preserve their matching stock electrical properties",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "GF terminal keeps the trolley electrical values and a four-metre fixed end",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "GF receiver and half portal use the stock shaft with independently placed foundations",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "GF auxiliary jaw is a separate single-wire registration",
       "pass": true,
       "detail": null
     },
@@ -438,14 +471,14 @@
   "scenery_files": 57,
   "object_counts": {
     "substation": 16,
-    "pole": 5028,
-    "cantilever": 5041,
-    "wire": 6446,
-    "miscellaneous_object": 556,
-    "gantry": 230,
-    "side_rail_pole": 895
+    "pole": 5080,
+    "cantilever": 5140,
+    "wire": 6590,
+    "miscellaneous_object": 568,
+    "gantry": 231,
+    "side_rail_pole": 931
   },
-  "retained_asset_files": 545,
+  "retained_asset_files": 543,
   "core_csharp_files": 37,
   "maximum_reference_wire_length_m": 80.1593857,
   "csharp_compiled": false,
@@ -456,6 +489,6 @@
   "phase1_route_built": true,
   "gf_route_built": true,
   "gf_station_built": true,
-  "scenery_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4",
+  "scenery_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12_gf-station-visual13_gf-station-visual14_gf-station-visual15_gf-station-visual16_gf-station-visual17",
   "split_package_game_tested": false
 }

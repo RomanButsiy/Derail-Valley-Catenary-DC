@@ -37,7 +37,195 @@ class NetworkReleaseTests(unittest.TestCase):
         shutil.copy2(ROOT / 'audit/pre_frc_visual2.json.gz', self.root / 'audit/pre_frc_visual2.json.gz')
         shutil.copy2(ROOT / 'audit/pre_imw_refeed.json.gz', self.root / 'audit/pre_imw_refeed.json.gz')
         shutil.copy2(ROOT / 'audit/pre_cs_yards.json.gz', self.root / 'audit/pre_cs_yards.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_gf_visual10.json.gz', self.root / 'audit/pre_gf_visual10.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_gf_visual11.json.gz', self.root / 'audit/pre_gf_visual11.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_gf_visual12.json.gz', self.root / 'audit/pre_gf_visual12.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_gf_visual13.json.gz', self.root / 'audit/pre_gf_visual13.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_gf_visual14.json.gz', self.root / 'audit/pre_gf_visual14.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_gf_visual15.json.gz', self.root / 'audit/pre_gf_visual15.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_gf_visual16.json.gz', self.root / 'audit/pre_gf_visual16.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_gf_visual17.json.gz', self.root / 'audit/pre_gf_visual17.json.gz')
         shutil.copytree(ROOT / SCENERY, self.root / SCENERY)
+
+    def test_gf_predecessor_matches_cs_hb_visual4_bytes(self):
+        path = self.root / 'audit/pre_gf_visual10.json.gz'
+        manifest = self.root / 'audit/network_6m.json'
+        info = json.loads(manifest.read_bytes())
+        prior = json.loads(gzip.decompress(path.read_bytes()))
+        prior['scenery_GF.json'] += '\n'
+        raw = gzip.compress(json.dumps(prior).encode(), mtime=0)
+        path.write_bytes(raw)
+        info['gf_visual10']['predecessor_sha256'] = sha(raw)
+        manifest.write_text(json.dumps(info))
+        self.assertIn('Invalid pre-GF snapshot: CS-HB Visual4 scenery bytes differ',
+                      verify(self.root)['errors'])
+
+    def test_gf_station_restores_visual10_before_checking_approaches(self):
+        manifest = json.loads((self.root / 'audit/network_6m.json').read_bytes())
+        old = json.loads(gzip.decompress((self.root / 'audit/pre_gf_visual11.json.gz').read_bytes()))
+        self.assertEqual(set(old), {'scenery_GF.json'})
+        data = old['scenery_GF.json'].encode()
+        self.assertEqual(sha(data), manifest['gf_visual10']['sources']['scenery_GF.json']['sha256'])
+        self.assertEqual(len(json.loads(data)), 642)
+
+    def test_gf_visual12_canopies_and_crane_rails_match_visual10(self):
+        name = 'scenery_GF.json'
+        old = json.loads(gzip.decompress((self.root / 'audit/pre_gf_visual13.json.gz').read_bytes()))
+        here = json.loads(old[name])
+        source = json.loads(gzip.decompress((self.root / 'audit/pre_gf_visual11.json.gz').read_bytes()))
+        visual10 = json.loads(source[name])
+
+        def parts(rows):
+            return [row for row in rows if row.get('kind') in ('PlatformTrolleyArch', 'PlatformArch')
+                    or row.get('wire_type') in ('side_rail', 'termination_rail')
+                    or ('+side_rail_pole,' in row['$type'] and row.get('kind', 'SideRail') == 'SideRail')]
+
+        self.assertEqual(parts(here), parts(visual10))
+        self.assertFalse(any(row.get('steady_arm_type') == 'intermediate' for row in here))
+        self.assertEqual(sum(row.get('template_name') == 'PoleAnchor' for row in here),
+                         sum(row.get('template_name') == 'PoleAnchor' for row in visual10) + 1)
+
+    def test_gf_warehouse_rail_and_crane_end(self):
+        name = 'scenery_GF.json'
+        def earlier(version):
+            packed = (self.root / 'audit' / f'pre_gf_visual{version}.json.gz').read_bytes()
+            return json.loads(json.loads(gzip.decompress(packed))[name])
+        here = json.loads((self.root / SCENERY / name).read_bytes())
+        original, visual11, visual12 = earlier(10), earlier(12), earlier(13)
+        self.assertEqual((here[149], here[154]), (original[149], original[154]))
+        self.assertEqual(here[634], visual11[634])
+        self.assertEqual(here[635:639], visual11[676:680])
+        self.assertEqual(here[132], visual12[132])  # D1, between the tracks
+        self.assertTrue(all(here[i] == visual12[i] for i in (536, 537, 538, 676)))
+
+    def test_gf_d_yard_photo_receivers(self):
+        rows = json.loads((self.root / SCENERY / 'scenery_GF.json').read_bytes())
+        for span, receiver in ((667, 489), (663, 433), (665, 429), (657, 367)):
+            wire, pole = rows[span], rows[receiver]
+            q = pole['orientation']
+            axis = (pole['x'] / 1000 + 2.2 * (1 - 2 * q['y'] ** 2),
+                    pole['z'] / 1000 - 4.4 * q['y'] * q['w'])
+            self.assertEqual(wire['wire_type'], 'end_anchor_gf1100')
+            self.assertEqual(wire['substation'], 'GF1100')
+            self.assertTrue(pole['anchored'])
+            self.assertAlmostEqual(math.dist(wire_endpoints(wire)[1], axis), 0.118, delta=0.004)
+        self.assertTrue(all(not rows[i]['anchored'] for i in (31, 365)))
+        self.assertEqual(rows[373].get('template_name'), 'PoleFoundation')
+
+    def test_gf_c3_exit_and_c4_shared_mast(self):
+        name = 'scenery_GF.json'
+        saved = json.loads(gzip.decompress((self.root / 'audit/pre_gf_visual15.json.gz').read_bytes()))
+        rows = json.loads(saved[name])
+        original = json.loads(gzip.decompress((self.root / 'audit/pre_gf_visual14.json.gz').read_bytes()))
+        before = json.loads(original[name])
+        changes = {i for i, (a, b) in enumerate(zip(before, rows)) if a != b}
+        self.assertEqual(changes, {33, 363, 364, 365, 372, 373, 395, 396, 397, 411, 412})
+        self.assertEqual(len(rows), len(before) + 1)
+        self.assertEqual((rows[365]['kind'], rows[365]['tracks']), ('slim', 1))
+        for arm, fork in ((363, 373), (364, 677)):
+            self.assertEqual((rows[arm]['steady_arm_type'], rows[fork]['pole_type']), ('gantry', 'Bracket'))
+            self.assertEqual((rows[arm]['x'], rows[arm]['z']), (rows[fork]['x'], rows[fork]['z']))
+        self.assertTrue(rows[33]['cantilever_on_near_side'] and rows[33]['cantilever_on_far_side'])
+        def shaft(r):
+            q = r['orientation']
+            return r['x'] / 1000 + 2.2 * (1 - 2 * q['y'] ** 2), r['z'] / 1000 - 4.4 * q['y'] * q['w']
+        for arm in (34, 372):
+            self.assertLess(math.dist(shaft(rows[33]), shaft(rows[arm])), .002)
+        self.assertEqual(rows[34], before[34])
+        for i in (395, 396, 397, 411, 412):
+            self.assertEqual((rows[i]['substation'], rows[i]['wire_type']), ('GF1100', 'trolley'))
+
+    def test_gf15_inline_c3_mast_and_both_wire_seats(self):
+        name = 'scenery_GF.json'
+        frozen = json.loads(gzip.decompress((self.root / 'audit/pre_gf_visual16.json.gz').read_bytes()))
+        rows = json.loads(frozen[name])
+        live = json.loads((self.root / SCENERY / name).read_bytes())
+        kept = (33, 34, 363, 364, 365, 372, 373, 380, 395, 396, 411, 412)
+        self.assertEqual([live[i] for i in kept], [rows[i] for i in kept])
+        saved = json.loads(gzip.decompress((self.root / 'audit/pre_gf_visual15.json.gz').read_bytes()))
+        prior = json.loads(saved[name])
+        changes = [i for i, pair in enumerate(zip(prior, rows)) if pair[0] != pair[1]]
+        self.assertEqual(changes, [363, 364, 365, 373, 380, 395, 396, 411, 412])
+        self.assertEqual((len(rows), prior[-1].get('pole_type')), (len(prior) - 1, 'Bracket'))
+        mast, foot = rows[365], rows[373]
+        self.assertEqual((mast['pole_type'], mast['kind'], foot['template_name']),
+                         ('Ground', 'separate_foot', 'PoleFoundation'))
+        self.assertTrue(mast['cantilever_on_near_side'] and mast['cantilever_on_far_side'])
+        self.assertTrue(all(mast[k] == foot[k] for k in ('x', 'y', 'z', 'orientation')))
+        def axis(row, offset):
+            dx, dz = forward_xz(row)
+            return row['x'] / 1000 + offset * dz, row['z'] / 1000 - offset * dx
+        # Native C3 foundation centre and forward axis from the stationary signal.
+        x, z = axis(mast, 2.2)
+        dx, dz = x - 13084.3721, z - 10955.499
+        self.assertAlmostEqual(dx * .87970084 + dz * .47552818, .7565, delta=.002)
+        self.assertLess(abs(-dx * .47552818 + dz * .87970084), .002)
+        for arm, seat, wires in ((363, .3, (411, 412)), (364, 0, (395, 396))):
+            row = rows[arm]
+            self.assertEqual(row['steady_arm_type'], 'cantilever')
+            self.assertEqual(row['y'], prior[arm]['y'])
+            self.assertLess(math.dist(axis(row, 2.2), (x, z)), .002)
+            for w in wires:
+                self.assertEqual(rows[w]['substation'], 'GF1100')
+                self.assertLess(min(math.dist(axis(row, seat), p) for p in wire_endpoints(rows[w])), .002)
+        self.assertEqual(rows[380], dict(prior[380], cantilever_type='Middle'))
+        self.assertEqual([rows[i] for i in (33, 34, 372)], [prior[i] for i in (33, 34, 372)])
+
+    def test_gf_d4_wire_is_straight_between_clamps_at_warning_sign(self):
+        name = 'scenery_GF.json'
+        rows = json.loads((self.root / SCENERY / name).read_bytes())
+        saved = gzip.decompress((self.root / 'audit/pre_gf_visual17.json.gz').read_bytes())
+        prior = json.loads(json.loads(saved)[name])
+        self.assertEqual(rows[8], dict(prior[8], cantilever_type='MiddleInner'))
+        self.assertEqual(rows[180], prior[180])
+        spans = rows[76:88]
+        joints = [wire_endpoints(wire) for wire in spans]
+        a, b = joints[0][0], joints[-1][1]
+        for pole, pt in ((8, a), (10, b)):
+            arm = rows[pole]
+            offset = {'MiddleInner': 0., 'Inner': .3}[arm['cantilever_type']]
+            dx, dz = forward_xz(arm)
+            seat = arm['x']/1000 + offset*dz, arm['z']/1000 - offset*dx
+            self.assertLess(math.dist(seat, pt), .001)
+        for (_, previous_end), (next_start, _) in zip(joints, joints[1:]):
+            self.assertLess(math.dist(previous_end, next_start), .001)
+            cross = (b[0]-a[0])*(next_start[1]-a[1]) - (b[1]-a[1])*(next_start[0]-a[0])
+            self.assertLess(abs(cross) / math.dist(a, b), .001)
+        for new, old in zip(spans, prior[76:88]):
+            self.assertEqual(new['substation'], 'GF1100')
+            self.assertEqual(new['y'], old['y'])
+            self.assertEqual(new['previous_pole_vertical_offset'], old['previous_pole_vertical_offset'])
+
+    def test_gf16_common_voltage_mast_and_two_jaws(self):
+        name = 'scenery_GF.json'
+        rows = json.loads((self.root / SCENERY / name).read_bytes())
+        snapshot = json.loads(gzip.decompress((self.root / 'audit/pre_gf_visual16.json.gz').read_bytes()))
+        prior = json.loads(snapshot[name])
+        self.assertEqual(len(rows), len(prior))
+        def axis(r):
+            dx, dz = forward_xz(r)
+            return r['x']/1000 + 2.2*dz, r['z']/1000 - 2.2*dx
+        self.assertEqual(rows[478]['steady_arm_type'], 'yard_jaw')
+        old_right = axis(prior[479])
+        self.assertGreater(min(math.dist(axis(r), old_right) for r in rows if r.get('pole_type') == 'Ground'), 2)
+        for i, feed in ((114,'GF1500'), (479,'GF1100')):
+            self.assertEqual(rows[i]['substation'], feed)
+            self.assertTrue(rows[i]['wire_type'].startswith('end_anchor'))
+            self.assertLess(math.dist(wire_endpoints(rows[i])[1], axis(rows[3])), .125)
+        heights = [r['y'] + r['previous_pole_vertical_offset'] for r in (prior[665], rows[665])]
+        self.assertAlmostEqual(heights[0]-heights[1], .62, places=6)
+        self.assertEqual(rows[115]['template_name'], 'PoleAnchorSingleGuy')
+        for sign,mast in ((179,4), (180,7), (181,4)):
+            self.assertLess(math.dist(axis(rows[sign]), axis(rows[mast])), .002)
+        self.assertEqual(sum(r.get('template_name') == 'PoleAnchorSingleGuy' for r in rows), 1)
+
+    def test_gf_visual12_restores_reviewed_station(self):
+        manifest = json.loads((self.root / 'audit/network_6m.json').read_bytes())
+        old = json.loads(gzip.decompress((self.root / 'audit/pre_gf_visual12.json.gz').read_bytes()))
+        self.assertEqual(set(old), {'scenery_GF.json'})
+        data = old['scenery_GF.json'].encode()
+        self.assertEqual(sha(data), manifest['gf_visual11']['sources']['scenery_GF.json']['sha256'])
+        self.assertEqual(len(json.loads(data)), 680)
 
     def test_cs_yards_restore_previous_layouts(self):
         info = json.loads((self.root / 'audit/network_6m.json').read_bytes())['cs_yards']
@@ -49,7 +237,7 @@ class NetworkReleaseTests(unittest.TestCase):
         path.write_bytes(b'broken')
         self.assertTrue(any('Invalid pre-CS snapshot' in e for e in verify(self.root)['errors']))
 
-    def test_underdeck_footbridges_are_scoped_to_cs_and_harbor(self):
+    def test_underdeck_footbridges_follow_reviewed_decks(self):
         mounts = []
         bridge_spans = []
         for path in (self.root / SCENERY).glob('*.json'):
@@ -59,7 +247,13 @@ class NetworkReleaseTests(unittest.TestCase):
                 if row.get('kind') == 'underdeck':
                     self.assertEqual(row['pole_type'], 'BridgeInsulators')
                     mounts.append((path.name, row['x'], row['z'], round(row['y'], 6)))
-        self.assertEqual(sorted(mounts), [
+        gf_mounts = sorted(row for row in mounts if row[0] == 'scenery_GF.json')
+        self.assertEqual(len(gf_mounts), 3)
+        for (_, x, z, height), (cx, cz) in zip(gf_mounts, [(13036341, 11118305), (13042530, 11106738), (13044917, 11102278)]):
+            self.assertLess(math.hypot(x - cx, z - cz), 5)  # serialized millimetres
+            self.assertAlmostEqual(height, 139.414899, places=5)
+        original_mounts = [row for row in mounts if row[0] != 'scenery_GF.json']
+        self.assertEqual(sorted(original_mounts), [
             ('scenery_CS.json', 9789480, 1357917, 135.342664),
             ('scenery_CS.json', 9789480, 1370782, 135.342664),
             ('scenery_HB.json', 13582664, 3560688, 112.812),
@@ -71,7 +265,7 @@ class NetworkReleaseTests(unittest.TestCase):
             self.assertLess(x0, 9789.480)
             self.assertGreater(x1, 9789.480)
             self.assertAlmostEqual(span['length'], 40.0, delta=0.02)
-        for name, _, _, height in mounts:
+        for name, _, _, height in original_mounts:
             deck_origin = 136.1 if name == 'scenery_CS.json' else 113.569336
             self.assertAlmostEqual(deck_origin - height, 0.757336, places=5)
 
@@ -517,8 +711,8 @@ class NetworkReleaseTests(unittest.TestCase):
         (self.root / SCENERY / name).write_bytes(self.pre_cw_bytes(name))
         self.assertIn('Accepted CW payload differs: ' + name, verify(self.root)['errors'])
 
-    def edit_layout(self, change):
-        path = self.root / SCENERY / 'scenery_GF.json'
+    def edit_layout(self, change, name='scenery_GF.json'):
+        path = self.root / SCENERY / name
         rows = json.loads(path.read_bytes())
         change(rows)
         path.write_text(json.dumps(rows))
@@ -528,8 +722,12 @@ class NetworkReleaseTests(unittest.TestCase):
 
     def test_changed_position_is_rejected(self):
         self.edit_layout(lambda rows: rows[1].update(y=rows[1]['y'] + .01))
+        self.assertIn('GF station final review payload differs: scenery_GF.json', verify(self.root)['errors'])
+
+    def test_changed_original_overlay_position_is_rejected(self):
+        self.edit_layout(lambda rows: rows[1].update(y=rows[1]['y'] + .01), 'scenery_CMS.json')
         errors = verify(self.root)['errors']
-        self.assertTrue(any('reconstruction differs' in e for e in errors))
+        self.assertIn('Accepted overlay reconstruction differs: scenery_cms.json', errors)
 
     def test_duplicate_object_is_rejected(self):
         self.edit_layout(lambda rows: rows.append(rows[-1].copy()))

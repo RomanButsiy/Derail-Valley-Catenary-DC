@@ -1,12 +1,12 @@
 {
-  "revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4",
+  "revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12_gf-station-visual13_gf-station-visual14_gf-station-visual15_gf-station-visual16_gf-station-visual17",
   "base_commit": "ea4636819112d694c966f76fa345f8ce2ffd0bca",
   "accepted_archive": "Catenary_6m_Visual2.zip",
   "accepted_archive_sha256": "4b82e877c35c71f2e08ebcb94a5c223a8de067d733feff5919c952ad5cd2d9df",
   "accepted_archive_root": "Catenary_6m_Visual2/Scenery/",
-  "total_objects": 18212,
+  "total_objects": 18556,
   "total_layouts": 57,
-  "canonical_network_sha256": "e9febf1efb1efcda55139b5ed6a76c5f9f06af96b8ea15451a04970b328b6eae",
+  "canonical_network_sha256": "c0bd3e8ebc1e42ffd6843e7b63f9d39eae1f27840f21d3bcc4934408b8ab984e",
   "added_assets": [
     "scenery_CP-CW[IMW].json",
     "scenery_CW-750.json",
@@ -162,9 +162,9 @@
       "meta_sha256": "c132d1109b1e898c893c493ecbdebbdb30df9d3941524eedd685a89cde773ce5",
       "guid": "42bc6a17f45854dba6ef327c3676523c",
       "wire_feeds": {
-        "CW750": 128,
         "IMW1500": 3,
-        "NEUTRAL": 8
+        "NEUTRAL": 8,
+        "CW750": 128
       }
     },
     "scenery_CW-MF[CP].json": {
@@ -222,7 +222,7 @@
     },
     "scenery_FF-SM[FF].json": {
       "objects": 667,
-      "sha256": "3f89e9907396512d3ed5aef24f7dba340248394f9458ade4aefccccb07941cd1",
+      "sha256": "0a8eeb5b90ba643fa431eb27f0b05a57dfe222789cdedbe22c5348e84eef177f",
       "meta_sha256": "6607e94f36fe5991a6b6e7554a3ed4f0ede535e8c3becf0bfb6bb10a76f21e6b",
       "guid": "40685bf28be92d5448c7adc391469252",
       "wire_feeds": {
@@ -262,14 +262,14 @@
       "meta_sha256": "89a3425e08ac35f8cc3192db5480ee3b8ba0b8ecb41365663352eb151fafde9c",
       "guid": "e989a7819eb65b26a19d95dba73f0a0d",
       "wire_feeds": {
-        "IMW1500": 416,
+        "SM1500": 5,
         "NEUTRAL": 13,
-        "SM1500": 5
+        "IMW1500": 416
       }
     },
     "scenery_GF-HB[GF].json": {
       "objects": 969,
-      "sha256": "32fc678d1e4a5c53f1ef9e9a98d597c960bf67e939bc5cf56d1c3ea8ce3d4795",
+      "sha256": "7b2824fa4d25a66269430c908fa93e93d48e20b7b495dcab4844d5d53e8c9691",
       "meta_sha256": "864d836ce5591148cd4a0db390ea29c474e4326c8a33990df3e111db438f89f5",
       "guid": "04cb6482df8157318de127c26fb44027",
       "wire_feeds": {
@@ -278,7 +278,7 @@
     },
     "scenery_GF-SM[GF].json": {
       "objects": 305,
-      "sha256": "f2d92bdaa73cb397f4bd73eb90788e1586591ce13c2372a0e235c3c540c172a3",
+      "sha256": "9408fbad18b9727d16e422926336c4b444f358eaaf06354fc07112b2fafa0f1a",
       "meta_sha256": "dd0122cb96838d1dc0b421fc981acc04ac67569b3ac15e746350639d05a64e8d",
       "guid": "5734de4cb98b56148335f8c175e98d8d",
       "wire_feeds": {
@@ -286,13 +286,13 @@
       }
     },
     "scenery_GF.json": {
-      "objects": 333,
-      "sha256": "faf1c14f13fc7fcc34e088eef9e75d4ed7e9673dd0db69986274fbd97388d481",
+      "objects": 677,
+      "sha256": "5ea05bad2a27b49fd8b4b5f4cf67ac2c5b1f99531fb1ed8881266e75f4eb3c06",
       "meta_sha256": "5b800d9581b2508b496a2ea99f7301797d8e371f91dc6e56beb580ef3ec6264a",
       "guid": "9a9803d6f5a45880bc65068ffa06db53",
       "wire_feeds": {
         "GF1500": 6,
-        "GF1100": 139
+        "GF1100": 283
       }
     },
     "scenery_HB-CS[HB].json": {
@@ -306,7 +306,7 @@
     },
     "scenery_HB-GF[HB].json": {
       "objects": 344,
-      "sha256": "3b5fd0b4aeac9cf2f7af2e88d68176f1a8749b0c15bc75a87d6771ab221bf52d",
+      "sha256": "2d76ad1d64a64dfb5f4b6870b9decda527e7bad9210d3e2913696a4f5a2c72fd",
       "meta_sha256": "f766e0e8a382742b39314bd764531a9f78a7ff481a6b2c6d2200a8ca0dd10f3a",
       "guid": "ec4a767b2cc45895b67950e23978c319",
       "wire_feeds": {
@@ -344,7 +344,7 @@
     },
     "scenery_IME-GF[CME-IME].json": {
       "objects": 417,
-      "sha256": "b5b112000284d4e267d01acae63351dfae80a3d0845833bf25db200d1d96cef3",
+      "sha256": "74d56d776121343a79829853772bc2d50f3fa691ba814584797a8aa7c7a18538",
       "meta_sha256": "84325b61f6ade578fef498b4073eb013721f9a1a905cf89ae38cea99c4d3fe63",
       "guid": "40e1907568fb5c49bf03a7e5e36ea2ba",
       "wire_feeds": {
@@ -449,7 +449,7 @@
     },
     "scenery_SM-FF[SM].json": {
       "objects": 306,
-      "sha256": "4603adeae897292a5d52e1f06ea8fe267cf4a587ead965b96c2ba6269c7e2f8a",
+      "sha256": "e8cc5a10e7d49158c5651ff7d8d14e461b09c121faa8c55569ce79a829e24b38",
       "meta_sha256": "a23e58576a9f040ad6c0abecab7375ca9a1751c8947733b15da8572029ba26ed",
       "guid": "09259c6748988394f8abea01a98ae9b7",
       "wire_feeds": {
@@ -518,7 +518,7 @@
     },
     "scenery_[FF]![SM].json": {
       "objects": 12,
-      "sha256": "dc108257c6a20b8fc6b5837b1081f59ec2fe4c02bcd85ff26f7aa8f5fb71f2da",
+      "sha256": "5c723f04a27aab0e013a8a46f9c35ec57eca730ca15a897edd35e4cc4a30d84f",
       "meta_sha256": "9346df738142fafac7eef35be6381b977fe219691d73f33900418fe113d3ecd3",
       "guid": "0f45175ea6478a547ac5e952d8aac22f",
       "wire_feeds": {
@@ -527,7 +527,7 @@
     },
     "scenery_[GF]![CME-IME].json": {
       "objects": 48,
-      "sha256": "52f3a6d7d7e049ac29f7d7ad14de660db224d635941d75a2f5ecff0e702b3ded",
+      "sha256": "ff9c28ea58c3cd200f6e2dc6ada14fcb433b45a8b6eac4933bb48149ef946ebe",
       "meta_sha256": "a219e8952751547043547ef699be7742001208fc48a70d200209353decc6e692",
       "guid": "f76db6ca065a594bbc85127f71a88c72",
       "wire_feeds": {
@@ -536,7 +536,7 @@
     },
     "scenery_[GF]![SM].json": {
       "objects": 18,
-      "sha256": "0ecac5a99af58ec7d9a63f96a957b298f681a8589ed83ae02245c9dc42aaf4d4",
+      "sha256": "fea1d2b6495743b9af1031a164e12b3cfde94491f9d22692f48d2a19ffcf35cd",
       "meta_sha256": "ac0a62c036c017607a2bd8ef6a00fca37ccba5c1575da4d3e387c645944c33a1",
       "guid": "4b9be76e294f530fb19da212d8a106ea",
       "wire_feeds": {
@@ -556,7 +556,7 @@
     },
     "scenery_[HB]![GF].json": {
       "objects": 33,
-      "sha256": "13f1a9e6777908e002bcfaf0470a0f2fd3f2c4038db94eb28473c60f29e7644a",
+      "sha256": "b723939a4d8d1bc7ae2c66bc92430e8a2ca0a5b1fd6b94c1f3745bcc86637a43",
       "meta_sha256": "e617ec97ef0281bbea08fe1f18be9761feeca33a99eb812a5bb4647429a1a90e",
       "guid": "275172f8610153b78156cd39d3aa0851",
       "wire_feeds": {
@@ -1700,6 +1700,317 @@
       }
     },
     "survey_archive_sha256": "2f0ba0a716e961f18af61ddae747ca844d01ef7662ec2482351aada3f9a7cb01",
+    "game_tested": false
+  },
+  "gf_visual10": {
+    "revision": "gf-station-visual10",
+    "base_visual_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4",
+    "base_source_tree": "515160439a8566d99701c72d89540f98b3d544e5",
+    "base_package_sha256": "f5c74abd6bc92c41d88575e8c1e9dd7ed2dc7a19d544f6f2bb55eef5fb9de923",
+    "previous_objects": 18212,
+    "previous_network_sha256": "e9febf1efb1efcda55139b5ed6a76c5f9f06af96b8ea15451a04970b328b6eae",
+    "replaced_assets": [
+      "scenery_FF-SM[FF].json",
+      "scenery_GF-HB[GF].json",
+      "scenery_GF-SM[GF].json",
+      "scenery_GF.json",
+      "scenery_HB-GF[HB].json",
+      "scenery_IME-GF[CME-IME].json",
+      "scenery_SM-FF[SM].json",
+      "scenery_[FF]![SM].json",
+      "scenery_[GF]![CME-IME].json",
+      "scenery_[GF]![SM].json",
+      "scenery_[HB]![GF].json"
+    ],
+    "sources": {
+      "scenery_FF-SM[FF].json": {
+        "objects": 667,
+        "sha256": "0a8eeb5b90ba643fa431eb27f0b05a57dfe222789cdedbe22c5348e84eef177f",
+        "wire_feeds": {
+          "GF1500": 170
+        }
+      },
+      "scenery_GF-HB[GF].json": {
+        "objects": 969,
+        "sha256": "7b2824fa4d25a66269430c908fa93e93d48e20b7b495dcab4844d5d53e8c9691",
+        "wire_feeds": {
+          "GF1500": 324
+        }
+      },
+      "scenery_GF-SM[GF].json": {
+        "objects": 305,
+        "sha256": "9408fbad18b9727d16e422926336c4b444f358eaaf06354fc07112b2fafa0f1a",
+        "wire_feeds": {
+          "GF1500": 102
+        }
+      },
+      "scenery_GF.json": {
+        "objects": 642,
+        "sha256": "bb87704a28d95725adb417fdfe5932481f83ae419c4a3d29273712f1f1b793c3",
+        "wire_feeds": {
+          "GF1500": 6,
+          "GF1100": 269
+        }
+      },
+      "scenery_HB-GF[HB].json": {
+        "objects": 344,
+        "sha256": "2d76ad1d64a64dfb5f4b6870b9decda527e7bad9210d3e2913696a4f5a2c72fd",
+        "wire_feeds": {
+          "HB1500": 115
+        }
+      },
+      "scenery_IME-GF[CME-IME].json": {
+        "objects": 417,
+        "sha256": "74d56d776121343a79829853772bc2d50f3fa691ba814584797a8aa7c7a18538",
+        "wire_feeds": {
+          "CME/IME1500": 139
+        }
+      },
+      "scenery_SM-FF[SM].json": {
+        "objects": 306,
+        "sha256": "e8cc5a10e7d49158c5651ff7d8d14e461b09c121faa8c55569ce79a829e24b38",
+        "wire_feeds": {
+          "SM1500": 55,
+          "GF1500": 89,
+          "NEUTRAL": 6
+        }
+      },
+      "scenery_[FF]![SM].json": {
+        "objects": 12,
+        "sha256": "5c723f04a27aab0e013a8a46f9c35ec57eca730ca15a897edd35e4cc4a30d84f",
+        "wire_feeds": {
+          "GF1500": 7
+        }
+      },
+      "scenery_[GF]![CME-IME].json": {
+        "objects": 48,
+        "sha256": "ff9c28ea58c3cd200f6e2dc6ada14fcb433b45a8b6eac4933bb48149ef946ebe",
+        "wire_feeds": {
+          "NEUTRAL": 14
+        }
+      },
+      "scenery_[GF]![SM].json": {
+        "objects": 18,
+        "sha256": "fea1d2b6495743b9af1031a164e12b3cfde94491f9d22692f48d2a19ffcf35cd",
+        "wire_feeds": {
+          "NEUTRAL": 2,
+          "SM1500": 1,
+          "GF1500": 1
+        }
+      },
+      "scenery_[HB]![GF].json": {
+        "objects": 33,
+        "sha256": "b723939a4d8d1bc7ae2c66bc92430e8a2ca0a5b1fd6b94c1f3745bcc86637a43",
+        "wire_feeds": {
+          "NEUTRAL": 9
+        }
+      }
+    },
+    "previous_layouts_sha256": {
+      "scenery_FF-SM[FF].json": "3f89e9907396512d3ed5aef24f7dba340248394f9458ade4aefccccb07941cd1",
+      "scenery_GF-HB[GF].json": "32fc678d1e4a5c53f1ef9e9a98d597c960bf67e939bc5cf56d1c3ea8ce3d4795",
+      "scenery_GF-SM[GF].json": "f2d92bdaa73cb397f4bd73eb90788e1586591ce13c2372a0e235c3c540c172a3",
+      "scenery_GF.json": "faf1c14f13fc7fcc34e088eef9e75d4ed7e9673dd0db69986274fbd97388d481",
+      "scenery_HB-GF[HB].json": "3b5fd0b4aeac9cf2f7af2e88d68176f1a8749b0c15bc75a87d6771ab221bf52d",
+      "scenery_IME-GF[CME-IME].json": "b5b112000284d4e267d01acae63351dfae80a3d0845833bf25db200d1d96cef3",
+      "scenery_SM-FF[SM].json": "4603adeae897292a5d52e1f06ea8fe267cf4a587ead965b96c2ba6269c7e2f8a",
+      "scenery_[FF]![SM].json": "dc108257c6a20b8fc6b5837b1081f59ec2fe4c02bcd85ff26f7aa8f5fb71f2da",
+      "scenery_[GF]![CME-IME].json": "52f3a6d7d7e049ac29f7d7ad14de660db224d635941d75a2f5ecff0e702b3ded",
+      "scenery_[GF]![SM].json": "0ecac5a99af58ec7d9a63f96a957b298f681a8589ed83ae02245c9dc42aaf4d4",
+      "scenery_[HB]![GF].json": "13f1a9e6777908e002bcfaf0470a0f2fd3f2c4038db94eb28473c60f29e7644a"
+    },
+    "predecessor_sha256": "92f56a71717b7207339323254a3f4590dc04a62f3f3accaeaee0a93a1a5e1936",
+    "survey_archive_sha256": "618b1cb1e3bf030eb3a7e7a5119c6dd726412f972bdeb8e21e049b93e8efac36",
+    "platform_survey_archive_sha256": "99127531e898dbca794fc9a748f24c9ba8977f0b6bbd01039f796b8aab1c195b",
+    "game_tested": false
+  },
+  "gf_visual11": {
+    "revision": "gf-station-visual11",
+    "base_visual_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10",
+    "base_source_tree": "21161dbfead474f637b94d5c38439de3dd6a9bbf",
+    "base_package_sha256": "05a2d180a26d23674e08ab3c449f8f40c90cc295d58f376bb3c0bd9b90d260ee",
+    "previous_objects": 18521,
+    "previous_network_sha256": "38450bf3d02944bab36b1c4cd5493dd645a15f0d723bd1d8ca14765d0ecf037e",
+    "replaced_assets": [
+      "scenery_GF.json"
+    ],
+    "sources": {
+      "scenery_GF.json": {
+        "objects": 680,
+        "sha256": "b8e268d9414d389ca98c0d23418a8cf1156a2005a4a14d2c6a5b326fed12143a",
+        "wire_feeds": {
+          "GF1500": 6,
+          "GF1100": 284
+        }
+      }
+    },
+    "previous_layouts_sha256": {
+      "scenery_GF.json": "bb87704a28d95725adb417fdfe5932481f83ae419c4a3d29273712f1f1b793c3"
+    },
+    "predecessor_sha256": "ea6fcbbc22ab714341047152400e8ec16173806dad856f3d107b4103f3566592",
+    "game_tested": false
+  },
+  "gf_visual12": {
+    "revision": "gf-station-visual12",
+    "base_visual_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11",
+    "base_source_tree": "4b85a61c9cc65011fb0c96bd514baf727357a8f7",
+    "base_package_sha256": "aae36db4c4e92d258c51c9c5cce1cecedb9a9696539f821f0a31225516096af9",
+    "previous_objects": 18559,
+    "previous_network_sha256": "e5715a56c306e6f95c242959504abe1686b1def092fc2026176997e00c8efe44",
+    "replaced_assets": [
+      "scenery_GF.json"
+    ],
+    "sources": {
+      "scenery_GF.json": {
+        "objects": 677,
+        "sha256": "a4ae10dd7029aa4bf153bdee5f572f37baf8caa187629cd6f71d2694337668f5",
+        "wire_feeds": {
+          "GF1500": 6,
+          "GF1100": 282
+        }
+      }
+    },
+    "previous_layouts_sha256": {
+      "scenery_GF.json": "b8e268d9414d389ca98c0d23418a8cf1156a2005a4a14d2c6a5b326fed12143a"
+    },
+    "predecessor_sha256": "aa6c7601263ea9412af45125c88f852072e8ca55f8380261f8e919179bebe1c5",
+    "game_tested": false
+  },
+  "gf_visual13": {
+    "revision": "gf-station-visual13",
+    "base_visual_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12",
+    "base_source_tree": "221453ce90297c3393e7f44ad8ec39bfa7648dd1",
+    "base_package_sha256": "bcfd1b90760ddab75b70065cc78a39de1e2d8ca2f17ecddb1a8f8f35dc340f76",
+    "previous_objects": 18556,
+    "previous_network_sha256": "9f19ab450fa03855be7c5291f7f9b10d0dcea4ec79cba4700cd9d178113547b1",
+    "replaced_assets": [
+      "scenery_GF.json"
+    ],
+    "sources": {
+      "scenery_GF.json": {
+        "objects": 677,
+        "sha256": "e61ca99e354e9c23a64a444466bbc74769178e93344aac40fd26f09c1ded5cf4",
+        "wire_feeds": {
+          "GF1500": 6,
+          "GF1100": 282
+        }
+      }
+    },
+    "previous_layouts_sha256": {
+      "scenery_GF.json": "a4ae10dd7029aa4bf153bdee5f572f37baf8caa187629cd6f71d2694337668f5"
+    },
+    "predecessor_sha256": "b6d2115edfb563136ed5c4619dfbee807027f8223dfc3d1549ec06da92a8efdd",
+    "game_tested": false
+  },
+  "gf_visual14": {
+    "revision": "gf-station-visual14",
+    "base_visual_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12_gf-station-visual13",
+    "base_source_tree": "383175ee0034e9a6fca5ac580a34c27ce49519a7",
+    "base_package_sha256": "b62f13115481308163c07021c814efa448a48ff1bd7fd2a8f097aa12a26ff8f3",
+    "previous_objects": 18556,
+    "previous_network_sha256": "4eaec904b3001ab122a971388212566b75d0d2236ee2e642e8b530df0fc0c93f",
+    "replaced_assets": [
+      "scenery_GF.json"
+    ],
+    "sources": {
+      "scenery_GF.json": {
+        "objects": 678,
+        "sha256": "f6e4083f3fb618039750e2a1f786b6b35d0a40e9a2d38e175b4066bfd8d5c8d9",
+        "wire_feeds": {
+          "GF1500": 6,
+          "GF1100": 282
+        }
+      }
+    },
+    "previous_layouts_sha256": {
+      "scenery_GF.json": "e61ca99e354e9c23a64a444466bbc74769178e93344aac40fd26f09c1ded5cf4"
+    },
+    "predecessor_sha256": "ef3aa0a64daa3e6e313326bf916aaceb161837f6c5f37c339e358bdb3834bd5e",
+    "game_tested": false
+  },
+  "gf_visual15": {
+    "revision": "gf-station-visual15",
+    "base_visual_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12_gf-station-visual13_gf-station-visual14",
+    "base_source_tree": "a32031d3ec2a2a65f25ff899827794a7b2da9ef5",
+    "base_package_sha256": "0e896f5c29531cb60e4a0026a96c73237a14fb577f894d77e3cf6fdfb7b4f3e2",
+    "previous_objects": 18557,
+    "previous_network_sha256": "4325f21a7c7a566d2a50d3be552bfdc4605de824f16aab60785b26bd5d83aa7c",
+    "replaced_assets": [
+      "scenery_GF.json"
+    ],
+    "sources": {
+      "scenery_GF.json": {
+        "objects": 677,
+        "sha256": "6456f0941d945be2bc9f297226ca8f69e304144fef3b6d85ae9fde4208e3592a",
+        "wire_feeds": {
+          "GF1500": 6,
+          "GF1100": 282
+        }
+      }
+    },
+    "previous_layouts_sha256": {
+      "scenery_GF.json": "f6e4083f3fb618039750e2a1f786b6b35d0a40e9a2d38e175b4066bfd8d5c8d9"
+    },
+    "predecessor_sha256": "a785cbf9d9d16e2cdf330ac5c59a474cfc3b640252eae1a056ccd5b80988a315",
+    "game_tested": false
+  },
+  "gf_visual16": {
+    "revision": "gf-station-visual16",
+    "base_visual_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12_gf-station-visual13_gf-station-visual14_gf-station-visual15",
+    "base_source_tree": "41d0390949a14cf27be19767fb6c8b572e6d8d4f",
+    "base_package_sha256": "6f1bbf25f2d45d5ea355858f062d3635d94f97319fe574e257715469fccf5817",
+    "previous_objects": 18556,
+    "previous_network_sha256": "078b41e6ad8c0c84736d9f9c62107c8204cb857d76ed61368bc1713b1cb7c728",
+    "replaced_assets": [
+      "scenery_GF.json"
+    ],
+    "sources": {
+      "scenery_GF.json": {
+        "objects": 677,
+        "sha256": "62bf774a755bf01d1014fea56169b292049f118ffb9ce9965f7ddde26183f378",
+        "wire_feeds": {
+          "GF1500": 6,
+          "GF1100": 283
+        }
+      }
+    },
+    "previous_layouts_sha256": {
+      "scenery_GF.json": "6456f0941d945be2bc9f297226ca8f69e304144fef3b6d85ae9fde4208e3592a"
+    },
+    "predecessor_sha256": "b224776cf9dd360edb7f81c3fb54d6ddd25f6483da1dd414366968c03410f1bb",
+    "single_guy_assets": {
+      "Mesh/end_pole_anchor_single_guy.obj": "28ad02aa7a7755c7d6b4979c37bc833b94ea4a9f5258cbf123f1b14c0d98593a",
+      "Mesh/end_pole_anchor_single_guy.obj.meta": "2a167cfcfa0b61f993d98967d87c9175b55f6abf66d883a1ebe22ca63bd10a4b",
+      "PolesAndCantilevers/PoleAnchorSingleGuy.prefab": "f437eca2c9c580ededb87431708f20b7bfe6aff1cbc263a5ba7e1aa40810f615",
+      "PolesAndCantilevers/PoleAnchorSingleGuy.prefab.meta": "eec19036e37466a31763ef6f0b3419d1b30daa568b2a58966e34fdffa524c150",
+      "miscellaneous.csv": "d9f2bc11ef0ee6e790e6bf71e93a286c74b2ff7ba04058ce0d47c2fe4029b975"
+    },
+    "game_tested": false
+  },
+  "gf_visual17": {
+    "revision": "gf-station-visual17",
+    "base_visual_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12_gf-station-visual13_gf-station-visual14_gf-station-visual15_gf-station-visual16",
+    "base_source_tree": "c7dfdb8abd232c79596790b0389716cb3115332c",
+    "base_package_sha256": "2fdae92665d97935f6017c1a40db898229bb5b7082d6fe9d55b1aee81284b45d",
+    "previous_objects": 18556,
+    "previous_network_sha256": "797b369cd4a15cdb7e7a43d5b19ea5d1de87d420471ceb8d91313c5ab3b5f071",
+    "replaced_assets": [
+      "scenery_GF.json"
+    ],
+    "sources": {
+      "scenery_GF.json": {
+        "objects": 677,
+        "sha256": "5ea05bad2a27b49fd8b4b5f4cf67ac2c5b1f99531fb1ed8881266e75f4eb3c06",
+        "wire_feeds": {
+          "GF1500": 6,
+          "GF1100": 283
+        }
+      }
+    },
+    "previous_layouts_sha256": {
+      "scenery_GF.json": "62bf774a755bf01d1014fea56169b292049f118ffb9ce9965f7ddde26183f378"
+    },
+    "predecessor_sha256": "27909bee1df8f6c0d95e2f1ad512aa42f3e6f0538e4ab7202694c7775c5815de",
     "game_tested": false
   }
 }

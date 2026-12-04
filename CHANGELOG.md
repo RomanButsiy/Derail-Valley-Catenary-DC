@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Complete the GF passenger yard and D2–D7 with GF1100 trolley. Pair masts between adjacent D tracks and keep D1S clear. Extend the GF1500 approach to the opposite crane road and provide GF1100 side pickup under the crane.
+- Mount the GF1100 and GF1500 terminals on the same west approach mast with one guy. Align the D4 wire between its clamps at the warning sign and preserve the low profile over the road crossing.
+- Correct the direction of the steady arms on the GF triangle and approaches, including fixed-end overlaps and neutral sections.
+
 - Fit the underdeck-only insulator to City South A1/A2 and Harbor F1. Lower the City South mounts and the messenger at the two crossings by 0.13145 m to match the Harbor mounting depth. Keep the double contact strands at their accepted height.
 
 - Electrify City South passenger A1 and yard tracks B1/B2 on CMS1500. A1, A2 and B2 use double contact wire. B1 and the passenger crossover use single wire. The western main runs onto A1. The A2 run-off terminates on the left, and the crossover anchors to the existing exit-signal mast without ground stays.

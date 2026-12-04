@@ -25,3 +25,4 @@ WireSingleQuayEnd,Wires/WireSingleQuayEnd,end_anchor_single_quay,40,6,3.300E-05,
 WireSingleQuayReturn,Wires/WireSingleQuayReturn,end_anchor_single_quay_return,40,6,3.300E-05,True,WireSingleFixedEnd,Wires/WireSingleFixedEnd,4.994701
 WireDualTrimmedEnd,Wires/WireDualTrimmedEnd,end_anchor_dual_trimmed,40,6,2.200E-05,True,WireDualFixedEnd,Wires/WireDualFixedEnd,4.994701
 WireDualUnderdeck,Wires/WireDualUnderdeck,plain_dual_underdeck,40,6,2.200E-05,False,,,0
+YardContactWire,Trolley/TrolleyWire,end_anchor_gf1100,44,6,6.600E-05,True,YardFixedInsulator,Trolley/YardFixedInsulator,4

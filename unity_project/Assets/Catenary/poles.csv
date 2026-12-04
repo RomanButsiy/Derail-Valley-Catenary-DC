@@ -6,3 +6,4 @@ RegistrationBracket,Gantries/RegistrationBracket,default,Bracket,,-2.2,False,Fal
 TrussGantryBracket,Gantries/TrussGantryBracket,default,TrussBracket,,-2.2,False,False,False,True,truss_gantry,Inner,OutwardsInner,MiddleInner,Middle,InwardsOuter,Outer
 PedestrianBridgeInsulators,Platforms/PedestrianBridgeInsulators,default,BridgeInsulators,,0,TRUE,FALSE,FALSE,FALSE,tunnel,Inner,OutwardsInner,MiddleInner,Middle,InwardsOuter,Outer
 PedestrianBridgeInsulatorsUnderdeck,Platforms/PedestrianBridgeInsulatorsUnderdeck,underdeck,BridgeInsulators,,0,TRUE,FALSE,FALSE,FALSE,tunnel,Inner,OutwardsInner,MiddleInner,Middle,InwardsOuter,Outer
+YardAnchorPole,PolesAndCantilevers/Pole,separate_foot,Ground,,2.2,True,False,False,False,cantilever,Inner,OutwardsInner,MiddleInner,Middle,InwardsOuter,Outer
