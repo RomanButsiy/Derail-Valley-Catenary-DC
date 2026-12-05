@@ -2,14 +2,13 @@
 """Offline/data + source-regression tests. NOT a substitute for C# compilation or Unity execution."""
 import copy
 import csv
-import hashlib
-import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 import authoring_tool as tool
+from validate_project import source_files
 
 ROOT = Path(__file__).resolve().parents[1]
 CSV = ROOT / 'unity_project/Assets/Catenary'
@@ -138,6 +137,22 @@ class CaptureProcessing(unittest.TestCase):
 
 
 class SourceSafety(unittest.TestCase):
+    def test_source_scan_after_build(self):
+        generated = [
+            'artifacts/release/CatenaryDC.dll', 'src/CatenaryDC/obj/AssemblyInfo.cs',
+            'tests/CoreLogic/bin/Release/CoreLogic.pdb', 'unity_project/Library/ScriptAssemblies/Editor.dll',
+            'unity_project/Assets/AssetBundles/bundle.meta', 'unity_project/Assets/AssetBundles.meta',
+        ]
+        source = ['src/CatenaryDC/Main.cs', 'src/CatenaryDC/stray.dll',
+                  'unity_project/Assets/Plugins/dependency.dll', 'unity_project/Assets/Models/part.meta']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in generated + source:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            self.assertEqual({p.relative_to(root).as_posix() for p in source_files(root)}, set(source))
+
     def test_core_stays_csharp12_net48_api1(self):
         root=ET.parse(SRC/'CatenaryDC.csproj').getroot();self.assertEqual(root.findtext('.//TargetFramework'),'net48');self.assertEqual(root.findtext('.//LangVersion'),'12.0');self.assertEqual(root.findtext('.//AssemblyVersion'),'0.1.0.0')
         self.assertIn('ApiVersion => 1',(SRC/'Api/CatenaryApi.cs').read_text())
@@ -146,7 +161,9 @@ class SourceSafety(unittest.TestCase):
     def test_no_csharp14_conditional_assignment_in_core(self):
         import re
         pattern=re.compile(r'\?\.[A-Za-z_]\w*\s*(?:[+\-*/]?=(?!=))')
-        matches=[str(f) for f in SRC.rglob('*.cs') if pattern.search(f.read_text())];self.assertEqual(matches,[])
+        matches = [str(p) for p in source_files(ROOT) if p.suffix == '.cs' and SRC in p.parents
+                   and pattern.search(p.read_text())]
+        self.assertEqual(matches, [])
     def test_tools_not_debug_only(self):
         s=(SRC/'Authoring/WorldSurvey.cs').read_text();self.assertNotIn('#if DEBUG',s)
         settings=(SRC/'catenary_editor/editor_settings.cs').read_text();self.assertIn('overhead_equipment.draw_authoring_gui(m)',settings)

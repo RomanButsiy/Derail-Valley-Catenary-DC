@@ -23,6 +23,9 @@ two side plates are omitted.
 At Harbor, passenger tracks F1–F3 use 750 V trolley. The military approach triangle,
 yard tracks B4–B8 and the outer loop use the HB1500 supply. B1–B3 are unwired.
 
+At Military Base, tracks B2–B5 use 1500 V single contact wire. The overhead
+ends at the center of the bunker entrance.
+
 [**Download from Releases**](https://github.com/RomanButsiy/Derail-Valley-Catenary-DC/releases)
 
 ## Installation

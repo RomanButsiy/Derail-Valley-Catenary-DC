@@ -19,6 +19,9 @@ unity_project/Obj/
 unity_project/UserSettings/
 unity_project/Assets/AssetBundles/
 unity_project/Assets/AssetBundles.meta
+# Local reports from the offline validator
+/audit/offline_validation.json
+/audit/offline_validation.log
 # Personal environment and exported editor data
 local.props
 UserData/

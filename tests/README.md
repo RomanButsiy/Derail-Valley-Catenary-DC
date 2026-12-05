@@ -71,7 +71,8 @@ the local game installation.
 `python tools/validate_project.py --upstream <original source>` checks the
 actual packaged source/data, asset GUID closure, preserved hashes, selected
 source invariants, and prepares the optional adapter in a temporary directory.
-This is not C# execution. The output is `audit/offline_validation.json`.
+Each run writes its local report to `audit/offline_validation.json`. Git ignores
+this generated report. The C# test commands below exercise the production code.
 
 ## Prepared, NOT executed in the preparation environment
 

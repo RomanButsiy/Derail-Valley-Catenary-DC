@@ -11,16 +11,33 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import re
 import tempfile
 import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
-CHECKS=[]
-def check(ok, label, detail=None):
-    CHECKS.append({'check':label,'pass':bool(ok),'detail':detail})
-    print(('PASS ' if ok else 'FAIL ')+label)
+
+
+def source_files(root):
+    excluded = {root / name for name in (
+        '.git', '.vs', '.idea', 'artifacts', 'build', 'dist',
+        'unity_project/Library', 'unity_project/Temp', 'unity_project/Logs',
+        'unity_project/Obj', 'unity_project/UserSettings',
+        'unity_project/Assets/AssetBundles', 'unity_project/Assets/AssetBundles.meta',
+    )}
+    for folder, dirs, names in os.walk(root):
+        folder = Path(folder)
+        parts = folder.relative_to(root).parts
+        local_outputs = {'bin', 'obj'} if parts and parts[0] in {'src', 'tests', 'compat'} else set()
+        dirs[:] = [d for d in dirs if d not in local_outputs and folder / d not in excluded]
+        for name in names:
+            path = folder / name
+            if path not in excluded and path.is_file():
+                yield path
+
+
 def load(p): return json.loads(p.read_text(encoding='utf-8-sig'))
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def literal_balance(text):
@@ -34,7 +51,14 @@ def literal_balance(text):
     return not stack
 
 def run(upstream=None):
+    checks = []
+
+    def check(ok, label, detail=None):
+        checks.append({'check': label, 'pass': bool(ok), 'detail': detail})
+        print(('PASS ' if ok else 'FAIL ') + label)
+
     source=ROOT/'src/CatenaryDC'; assets=ROOT/'unity_project/Assets'; cat=assets/'Catenary'
+    files = list(source_files(ROOT))
     provenance=load(ROOT/'audit/upstream.json'); original=provenance['source_files']
     info=load(ROOT/'info.json'); project=ET.parse(source/'CatenaryDC.csproj')
     check(provenance['zip_commit_comment']=='4d1a6a691415b6f08f9a76fbafdc8357485e277a','Pinned uploaded upstream snapshot')
@@ -45,7 +69,8 @@ def run(upstream=None):
     refs=project.findall('.//Reference')
     check(all('$(GameManagedPath)' in (r.findtext('HintPath') or '') for r in refs),'All core game references are configurable, not author E: paths',len(refs))
     check(all(r.findtext('Private')=='false' for r in refs),'No game reference marked CopyLocal')
-    cs=list(source.rglob('*.cs')); all_cs='\n'.join(p.read_text(encoding='utf-8-sig') for p in cs)
+    cs=[p for p in files if p.suffix == '.cs' and source in p.parents]
+    all_cs='\n'.join(p.read_text(encoding='utf-8-sig') for p in cs)
     check(not any((ROOT/p).exists() for p in ['WE6SIM','we6.blend','Tests/TM_rig.cs','unity_project/Assets/_CCL_CARS','unity_project/Assets/CarCreator']),'Locomotive project, CCL tools/models and traction tests removed')
     check(not any((source/p).exists() for p in ['devices','unit_A','unit_B','circuit']),'Core has no locomotive implementation directories')
     check(not re.search(r'^using\s+(?:electric_sim|LocoSim)',all_cs,re.M),'Core has no old engine or locomotive namespace imports')
@@ -132,22 +157,29 @@ def run(upstream=None):
     pole_lines = (ROOT/pole_catalog).read_bytes().splitlines(keepends=True)
     check(hashlib.sha256(b''.join(pole_lines[:-2])).hexdigest() == original[pole_catalog],
           'Original pole catalog preserved before the local footbridge variant')
-    retained=[p for p in cat.rglob('*') if p.is_file() and p.relative_to(ROOT).as_posix() not in additions | revisions]
+    current = {p.relative_to(ROOT).as_posix(): p for p in files if cat in p.parents}
+    prefix = cat.relative_to(ROOT).as_posix() + '/'
+    missing_assets = sorted(name for name in original if name.startswith(prefix) and name not in current)
+    check(not missing_assets, 'Every original catenary asset and meta file is still present', missing_assets)
+    retained = [p for name, p in current.items() if name not in additions and name not in revisions]
     release_result=verify_network_release.verify(ROOT)
     check(release_result['passed'],'Current network and historical accepted layouts verified',release_result)
-    check({p.relative_to(ROOT).as_posix() for p in cat.rglob('*') if p.is_file() and p.relative_to(ROOT).as_posix() not in original}==additions,'Only declared network assets added')
+    check(current.keys() - original.keys() == additions, 'Only declared network assets added')
     check(all(original.get(p.relative_to(ROOT).as_posix())==sha(p) for p in retained),'All retained catenary assets/meta files byte-identical to upload',len(retained))
     check(all(original.get(name)==sha(ROOT/name) for name in ['LICENSE_CC0.txt','LICENSE_MIT.txt']),'Both upstream license texts preserved byte-for-byte')
     check((ROOT/'NOTICE.md').is_file(),'Attribution and scope notice included')
     guids={}; duplicates=[]
-    for p in assets.rglob('*.meta'):
+    for p in files:
+        if p.suffix != '.meta' or assets not in p.parents:continue
         m=re.search(r'^guid:\s*([0-9a-f]{32})\s*$',p.read_text(errors='replace'),re.M)
         if m:
             if m[1] in guids:duplicates.append(m[1])
             guids[m[1]]=p
     unresolved=[]
-    for p in list(assets.rglob('*'))+list((ROOT/'unity_project/ProjectSettings').rglob('*')):
-        if not p.is_file() or p.suffix not in {'.prefab','.mat','.asset','.meta','.unity'}:continue
+    settings = assets.parent / 'ProjectSettings'
+    for p in files:
+        if p.suffix not in {'.prefab','.mat','.asset','.meta','.unity'}:continue
+        if assets not in p.parents and settings not in p.parents:continue
         for g in re.findall(r'guid:\s*([0-9a-f]{32})',p.read_text(errors='replace')):
             if g.startswith('0000000000000000'):continue
             if g not in guids:unresolved.append((p.relative_to(ROOT).as_posix(),g))
@@ -157,7 +189,8 @@ def run(upstream=None):
     check('2019.4.41f2' in (ROOT/'unity_project/ProjectSettings/ProjectVersion.txt').read_text(),'Pinned supplied Unity Editor version')
     tables={}
     for name in ['poles','wires','cantilevers','gantries','side_poles','miscellaneous']:
-        tables[name]=list(csv.DictReader((cat/(name+'.csv')).open(encoding='utf-8-sig',newline='')))
+        with (cat/(name+'.csv')).open(encoding='utf-8-sig', newline='') as table:
+            tables[name] = list(csv.DictReader(table))
         check(len(tables[name])>0 and all(None not in r and None not in r.values() for r in tables[name]),'CSV schema '+name,len(tables[name]))
     missing=[]
     for name,rows in tables.items():
@@ -250,7 +283,8 @@ def run(upstream=None):
     check('Compare-Object' in build and 'source_files' in build and 'Sha $full' in build,'Build checks both content hashes and additions/deletions after export')
     check('ready-to-install' in build and 'OutputDirectory must be OUTSIDE' in build and 'No automatic installation' in build,'Build stages outside game; does not deploy')
     check('File]::Replace' not in build,'No problematic installer File.Replace/$null path in build script')
-    check(not any(p.suffix.lower() in {'.dll','.pdb','.exe'} for p in ROOT.rglob('*') if p.is_file()),'No game DLLs or generated binaries in source tree')
+    binaries = sorted(p.relative_to(ROOT).as_posix() for p in files if p.suffix.lower() in {'.dll', '.pdb', '.exe'})
+    check(not binaries, 'No game DLLs or generated binaries in source tree', binaries)
     check('geometry_present' in (ROOT/'plans/phase1_hb_cs_cms.json').read_text(),'Plan and runtime payload are separate')
     if upstream:
         upstream=upstream.resolve()
@@ -274,7 +308,7 @@ def run(upstream=None):
             except ValueError:rejected=True
             check(rejected,'Adapter preparation refuses nonempty output')
     result={'project':'Derail-Valley-Catenary-DC','version':info['Version'],'source_commit':provenance['zip_commit_comment'],
-            'passed':sum(c['pass'] for c in CHECKS),'failed':sum(not c['pass'] for c in CHECKS),'checks':CHECKS,
+            'passed':sum(c['pass'] for c in checks),'failed':sum(not c['pass'] for c in checks),'checks':checks,
             'scenery_files':len(layouts),'object_counts':dict(collections.Counter(k for _,_,k,_ in objects)),
             'retained_asset_files':len(retained),'core_csharp_files':len(cs),
             'maximum_reference_wire_length_m':max(o['length'] for o in wires),
@@ -282,7 +316,7 @@ def run(upstream=None):
             'powershell_executed':False,'game_tested':False,'phase1_route_built':True,'gf_route_built':True,'gf_station_built':True,'scenery_revision':release['revision'],'split_package_game_tested':False}
     (ROOT/'audit').mkdir(exist_ok=True)
     (ROOT/'audit/offline_validation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
-    print(f'RESULT: {result["passed"]}/{len(CHECKS)} offline checks passed. C#/Unity/game NOT executed.')
+    print(f'RESULT: {result["passed"]}/{len(checks)} offline checks passed. C#/Unity/game NOT executed.')
     return int(result['failed']>0)
 
 if __name__=='__main__':
