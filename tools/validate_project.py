@@ -78,20 +78,23 @@ def run(upstream=None):
     imported = release['imw_refeed']['upstream_files_sha256']
     additions.update(name for name in imported if name not in original)
     revisions.update(imported.keys() & original.keys())
-    # GF adds one local registration jaw after the imported arm rows.
+    # GF and MB each add a local registration jaw after the imported arm rows.
     arm_catalog = (cat/'cantilevers.csv').relative_to(ROOT).as_posix()
     def prefix_digest(path, appended_rows):
         lines = path.read_bytes().splitlines(keepends=True)
         return hashlib.sha256(b''.join(lines[:-appended_rows])).hexdigest()
     changed = [name for name, digest in imported.items() if not (ROOT/name).is_file()
-               or (prefix_digest(ROOT/name, 1) if name == arm_catalog else sha(ROOT/name)) != digest]
+               or (prefix_digest(ROOT/name, 2) if name == arm_catalog else sha(ROOT/name)) != digest]
     check(not changed, 'Station layouts and imported gantry assets and catalog prefixes match the pinned upstream', changed)
     gantry_catalog = (cat/'gantries.csv').relative_to(ROOT).as_posix()
     revisions.update([arm_catalog, gantry_catalog])
     check(prefix_digest(ROOT/gantry_catalog, 1) == original[gantry_catalog],
           'Original gantry definitions precede the GF half-portal variant')
     for obj, prefab in [('Mesh/Gantries/yard_registration_jaw.obj', 'Gantries/YardRegistrationJaw.prefab'),
-                        ('Mesh/Trolley/yard_fixed_insulator.obj', 'Trolley/YardFixedInsulator.prefab')]:
+                        ('Mesh/Gantries/gantry_shared_registration_jaw.obj', 'Gantries/GantrySharedRegistrationJaw.prefab'),
+                        ('Mesh/Trolley/yard_fixed_insulator.obj', 'Trolley/YardFixedInsulator.prefab'),
+                        ('Mesh/Wires/wire_single_canopy_end.obj', 'Wires/WireSingleCanopyEnd.prefab'),
+                        ('Mesh/bunker_canopy_lug.obj', 'PolesAndCantilevers/BunkerCanopyLug.prefab')]:
         for name in [obj, prefab]:
             path = (cat/name).relative_to(ROOT).as_posix()
             additions.update((path, path+'.meta'))
@@ -109,7 +112,7 @@ def run(upstream=None):
     wire_catalog = (cat/'wires.csv').relative_to(ROOT).as_posix()
     revisions.add(wire_catalog)
     catalog_lines = (ROOT/wire_catalog).read_bytes().splitlines(keepends=True)
-    original_catalog = b''.join(catalog_lines[:-(len(wire_additions)+1)])
+    original_catalog = b''.join(catalog_lines[:-(len(wire_additions)+2)])
     check(hashlib.sha256(original_catalog).hexdigest() == original[wire_catalog],
           'Original wire catalog preserved byte-for-byte before the anchor and footbridge additions')
     for asset in (cat/'Platforms/PedestrianBridgeInsulatorsUnderdeck.prefab',
@@ -120,8 +123,9 @@ def run(upstream=None):
     revisions.add(guy_catalog)
     guy_assets = release['gf_visual16']['single_guy_assets']
     additions.update((cat / name).relative_to(ROOT).as_posix() for name in guy_assets if name != 'miscellaneous.csv')
-    check(prefix_digest(ROOT / guy_catalog, 1) == original[guy_catalog]
-          and all(sha(cat / name) == digest for name, digest in guy_assets.items()),
+    check(prefix_digest(ROOT / guy_catalog, 2) == original[guy_catalog]
+          and all((prefix_digest(cat/name, 1) if name == 'miscellaneous.csv' else sha(cat/name)) == digest
+                  for name, digest in guy_assets.items()),
           'Single guy and its catalog entry match the reviewed mesh, with all original entries preserved')
     pole_catalog = (cat/'poles.csv').relative_to(ROOT).as_posix()
     revisions.add(pole_catalog)
@@ -168,21 +172,29 @@ def run(upstream=None):
     wire_types = {row['Type']: row for row in tables['wires']}
     expected_wires = [dict(wire_types[stock], Type=kind, Template=prefab, Asset='Wires/'+prefab)
                         for prefab, _, kind, stock in wire_additions]
-    check(tables['wires'][-(len(wire_additions)+1):-1] == expected_wires,
+    check(tables['wires'][-(len(wire_additions)+2):-2] == expected_wires,
           'Quay, short anchor and underdeck spans preserve their matching stock electrical properties')
-    check(tables['wires'][-1] == dict(wire_types['trolley_anchor'], Type='end_anchor_gf1100',
+    check(tables['wires'][-2] == dict(wire_types['trolley_anchor'], Type='end_anchor_gf1100',
           Template='YardContactWire', Asset=wire_types['trolley']['Asset'], DefaultLength='44',
           FixedPart='YardFixedInsulator', FixedPartAsset='Trolley/YardFixedInsulator', FixedPartLength='4'),
           'GF terminal keeps the trolley electrical values and a four-metre fixed end')
+    check(tables['wires'][-1] == dict(wire_types['wall_anchor_single'], Type='wall_anchor_canopy_single',
+          Template='WireSingleCanopyEnd', Asset='Wires/WireSingleCanopyEnd')
+          and tables['miscellaneous'][-1] == {'Template':'BunkerCanopyLug','Asset':'PolesAndCantilevers/BunkerCanopyLug'},
+          'MB centered bunker termination uses a concrete mount and the stock single-wire electrical properties')
     stock_pole = next(r for r in tables['poles'] if r['Template']=='Pole')
     stock_gantry = next(r for r in tables['gantries'] if r['Template']=='Gantry1HalfTracks')
     check(tables['poles'][-1] == dict(stock_pole, Template='YardAnchorPole', Kind='separate_foot', FoundationTemplate='')
           and tables['gantries'][-1] == dict(stock_gantry, Template='YardHalfGantry', Kind='slim_separate_foot',
                                              FarSidePoleKind='separate_foot'),
           'GF receiver and half portal use the stock shaft with independently placed foundations')
-    check(tables['cantilevers'][-1] == {'Template':'YardRegistrationJaw','Asset':'Gantries/YardRegistrationJaw',
+    check(tables['cantilevers'][-2] == {'Template':'YardRegistrationJaw','Asset':'Gantries/YardRegistrationJaw',
           'SteadyArmType':'yard_jaw','CantileverType':'Middle','DualWire':'False','WireOffset':'0'},
           'GF auxiliary jaw is a separate single-wire registration')
+    check(tables['cantilevers'][-1] == {'Template':'GantrySharedRegistrationJaw',
+          'Asset':'Gantries/GantrySharedRegistrationJaw','SteadyArmType':'gantry_shared_jaw',
+          'CantileverType':'Middle','DualWire':'False','WireOffset':'0'},
+          'MB auxiliary jaw attaches a second single wire to the slim gantry tube')
     check({'plain_half1_single','plain_half2_single','wall_anchor_half_single'}<={x['Type'] for x in tables['wires']},'New half-section families retained')
     check(any(x['SteadyArmType']=='intermediate' for x in tables['cantilevers']),'Special intermediate steady-arm assets retained')
     layouts=sorted((cat/'Scenery').glob('*.json')); objects=[]; malformed=[]

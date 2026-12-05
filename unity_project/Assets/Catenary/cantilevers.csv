@@ -57,3 +57,4 @@ IntermediateMiddleSingle,PolesAndCantilevers/IntermediateMiddleSingle,intermedia
 IntermediateOuterDual,PolesAndCantilevers/IntermediateOuterDual,intermediate,InwardsOuter,True,-0.3
 IntermediateOuterSingle,PolesAndCantilevers/IntermediateOuterSingle,intermediate,InwardsOuter,False,-0.3
 YardRegistrationJaw,Gantries/YardRegistrationJaw,yard_jaw,Middle,False,0
+GantrySharedRegistrationJaw,Gantries/GantrySharedRegistrationJaw,gantry_shared_jaw,Middle,False,0

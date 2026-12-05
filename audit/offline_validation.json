@@ -2,7 +2,7 @@
   "project": "Derail-Valley-Catenary-DC",
   "version": "0.3.0",
   "source_commit": "4d1a6a691415b6f08f9a76fbafdc8357485e277a",
-  "passed": 84,
+  "passed": 86,
   "failed": 0,
   "checks": [
     {
@@ -100,9 +100,9 @@
       "pass": true,
       "detail": {
         "passed": true,
-        "revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12_gf-station-visual13_gf-station-visual14_gf-station-visual15_gf-station-visual16_gf-station-visual17",
+        "revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12_gf-station-visual13_gf-station-visual14_gf-station-visual15_gf-station-visual16_gf-station-visual17_mb-visual1_mb-visual2_mb-visual3_mb-visual4_mb-visual5_mb-visual6_mb-visual7_mb-visual8_mb-visual9_mb-visual10",
         "layouts": 57,
-        "objects": 18556,
+        "objects": 19088,
         "reconstructed_overlays": 28,
         "direct_archive_comparison": false,
         "cp_approach_sources_verified": 8,
@@ -114,6 +114,16 @@
         "cw_archive_comparison": false,
         "frc_sources_verified": 4,
         "frc_archive_comparison": false,
+        "mb_visual10_sources_verified": 1,
+        "mb_visual9_sources_verified": 1,
+        "mb_visual8_sources_verified": 1,
+        "mb_visual7_sources_verified": 1,
+        "mb_visual6_sources_verified": 1,
+        "mb_visual5_sources_verified": 1,
+        "mb_visual4_sources_verified": 1,
+        "mb_visual3_sources_verified": 1,
+        "mb_visual2_sources_verified": 1,
+        "mb_visual1_sources_verified": 4,
         "gf_visual17_station_sources_verified": 1,
         "gf_visual16_station_sources_verified": 1,
         "gf_visual15_station_sources_verified": 1,
@@ -173,12 +183,12 @@
     {
       "check": "CSV schema wires",
       "pass": true,
-      "detail": 27
+      "detail": 28
     },
     {
       "check": "CSV schema cantilevers",
       "pass": true,
-      "detail": 58
+      "detail": 59
     },
     {
       "check": "CSV schema gantries",
@@ -193,7 +203,7 @@
     {
       "check": "CSV schema miscellaneous",
       "pass": true,
-      "detail": 17
+      "detail": 18
     },
     {
       "check": "CSV prefab assets all present",
@@ -216,12 +226,22 @@
       "detail": null
     },
     {
+      "check": "MB centered bunker termination uses a concrete mount and the stock single-wire electrical properties",
+      "pass": true,
+      "detail": null
+    },
+    {
       "check": "GF receiver and half portal use the stock shaft with independently placed foundations",
       "pass": true,
       "detail": null
     },
     {
       "check": "GF auxiliary jaw is a separate single-wire registration",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "MB auxiliary jaw attaches a second single wire to the slim gantry tube",
       "pass": true,
       "detail": null
     },
@@ -471,11 +491,11 @@
   "scenery_files": 57,
   "object_counts": {
     "substation": 16,
-    "pole": 5080,
-    "cantilever": 5140,
-    "wire": 6590,
-    "miscellaneous_object": 568,
-    "gantry": 231,
+    "pole": 5217,
+    "cantilever": 5280,
+    "wire": 6736,
+    "miscellaneous_object": 665,
+    "gantry": 243,
     "side_rail_pole": 931
   },
   "retained_asset_files": 543,
@@ -489,6 +509,6 @@
   "phase1_route_built": true,
   "gf_route_built": true,
   "gf_station_built": true,
-  "scenery_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12_gf-station-visual13_gf-station-visual14_gf-station-visual15_gf-station-visual16_gf-station-visual17",
+  "scenery_revision": "gf-station-visual9_6m-visual2_cp-approaches-visual3_imw-mf-visual8_cw-visual7_frc-visual2_imw-refeed_sm-ff-v2.9.0_hb-passenger-f-visual5_hb-military-b-visual8_cs-a1-b12-visual4_gf-station-visual10_gf-station-visual11_gf-station-visual12_gf-station-visual13_gf-station-visual14_gf-station-visual15_gf-station-visual16_gf-station-visual17_mb-visual1_mb-visual2_mb-visual3_mb-visual4_mb-visual5_mb-visual6_mb-visual7_mb-visual8_mb-visual9_mb-visual10",
   "split_package_game_tested": false
 }

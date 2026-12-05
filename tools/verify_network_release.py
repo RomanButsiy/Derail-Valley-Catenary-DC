@@ -100,10 +100,24 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
     # CW and FRC both include scenery_CW-MF[CP].json with different contents.
     historic_payloads = payloads.copy()
     historic_layouts = layouts.copy()
+    mb_bases = {'mb_visual1': 'GF-Final', 'mb_visual2': 'MB Visual1',
+                'mb_visual3': 'MB Visual2', 'mb_visual4': 'MB Visual3', 'mb_visual5': 'MB Visual4',
+                'mb_visual6': 'MB Visual5', 'mb_visual7': 'MB Visual6', 'mb_visual8': 'MB Visual7',
+                'mb_visual9': 'MB Visual8', 'mb_visual10': 'MB Visual9'}
     gf_station_bases = {'gf_visual11': 'GF Visual10', 'gf_visual12': 'GF Visual11',
                         'gf_visual13': 'GF Visual12', 'gf_visual14': 'GF Visual13',
                         'gf_visual15': 'GF Visual14', 'gf_visual16': 'GF Visual15', 'gf_visual17': 'GF Visual16'}
     releases = (
+        ('MB Visual10', 'mb_visual10', 'pre_mb_visual10.json.gz', None),
+        ('MB Visual9', 'mb_visual9', 'pre_mb_visual9.json.gz', None),
+        ('MB Visual8', 'mb_visual8', 'pre_mb_visual8.json.gz', None),
+        ('MB Visual7', 'mb_visual7', 'pre_mb_visual7.json.gz', None),
+        ('MB Visual6', 'mb_visual6', 'pre_mb_visual6.json.gz', None),
+        ('MB Visual5', 'mb_visual5', 'pre_mb_visual5.json.gz', None),
+        ('MB Visual4', 'mb_visual4', 'pre_mb_visual4.json.gz', None),
+        ('MB Visual3', 'mb_visual3', 'pre_mb_visual3.json.gz', None),
+        ('MB Visual2', 'mb_visual2', 'pre_mb_visual2.json.gz', None),
+        ('MB Visual1', 'mb_visual1', 'pre_mb_visual1.json.gz', None),
         ('GF station final', 'gf_visual17', 'pre_gf_visual17.json.gz', None),
         ('GF station Visual16', 'gf_visual16', 'pre_gf_visual16.json.gz', None),
         ('GF station Visual15', 'gf_visual15', 'pre_gf_visual15.json.gz', None),
@@ -123,7 +137,7 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
         for name, entry in release_sources.items():
             if (name not in historic_layouts or sha(historic_payloads[name]) != entry['sha256']
                     or len(historic_layouts[name]) != entry['objects']):
-                errors.append(f'{label} review payload differs: {name}' if key in ('imw_refeed', 'cs_yards', 'gf_visual10', *gf_station_bases)
+                errors.append(f'{label} review payload differs: {name}' if key in (*mb_bases, 'imw_refeed', 'cs_yards', 'gf_visual10', *gf_station_bases)
                               else f'Accepted {label} payload differs: {name}')
         if archive_path is not None:
             if not release or sha(Path(archive_path).read_bytes()) != release['accepted_archive_sha256']:
@@ -147,6 +161,20 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
                 prior = json.loads(gzip.decompress(data))
                 if set(prior) != set(release['replaced_assets']) or not set(prior) <= release_sources.keys():
                     raise ValueError('unexpected inventory')
+                if key in mb_bases and key != 'mb_visual1':
+                    expected = {'scenery_IME-FF[CME-IME].json'}
+                    if set(prior) != expected or set(release_sources) != expected:
+                        raise ValueError('unexpected MB fittings inventory')
+                    if {n: sha(t.encode()) for n, t in prior.items()} != release['previous_layouts_sha256']:
+                        previous = mb_bases[key]
+                        raise ValueError(f'{previous} scenery bytes differ')
+                if key == 'mb_visual1':
+                    expected = {'scenery_GF.json', 'scenery_GF-SM[GF].json', 'scenery_[GF]![CME-IME].json',
+                                'scenery_IME-FF[CME-IME].json'}
+                    if set(prior) != expected or set(release_sources) != expected:
+                        raise ValueError('unexpected MB and GF scenery inventory')
+                    if {n: sha(t.encode()) for n, t in prior.items()} != release['previous_layouts_sha256']:
+                        raise ValueError('GF-Final scenery bytes differ')
                 if key in gf_station_bases:
                     if set(prior) != {'scenery_GF.json'} or set(prior) != set(release_sources):
                         raise ValueError('unexpected GF station inventory')
@@ -161,10 +189,11 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
                 for name, text in prior.items():
                     historic_payloads[name] = text.encode('utf-8')
                     historic_layouts[name] = json.loads(text)
-                if key in ('gf_visual10', *gf_station_bases) and (
+                if key in (*mb_bases, 'gf_visual10', *gf_station_bases) and (
                         sum(map(len, historic_layouts.values())) != release['previous_objects']
                         or network_digest(historic_layouts) != release['previous_network_sha256']):
-                    raise ValueError(f"{gf_station_bases.get(key, 'CS-HB Visual4')} network differs")
+                    predecessor = mb_bases.get(key, gf_station_bases.get(key, 'CS-HB Visual4'))
+                    raise ValueError(f"{predecessor} network differs")
             except (OSError, EOFError, ValueError, TypeError, KeyError) as ex:
                 errors.append(f'Invalid pre-{label} snapshot: {ex}')
 
@@ -295,6 +324,16 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
                 cw_archive_comparison=cw_accepted_zip is not None,
                 frc_sources_verified=len(info.get('frc', {}).get('sources', {})),
                 frc_archive_comparison=frc_accepted_zip is not None,
+                mb_visual10_sources_verified=len(info.get('mb_visual10', {}).get('sources', {})),
+                mb_visual9_sources_verified=len(info.get('mb_visual9', {}).get('sources', {})),
+                mb_visual8_sources_verified=len(info.get('mb_visual8', {}).get('sources', {})),
+                mb_visual7_sources_verified=len(info.get('mb_visual7', {}).get('sources', {})),
+                mb_visual6_sources_verified=len(info.get('mb_visual6', {}).get('sources', {})),
+                mb_visual5_sources_verified=len(info.get('mb_visual5', {}).get('sources', {})),
+                mb_visual4_sources_verified=len(info.get('mb_visual4', {}).get('sources', {})),
+                mb_visual3_sources_verified=len(info.get('mb_visual3', {}).get('sources', {})),
+                mb_visual2_sources_verified=len(info.get('mb_visual2', {}).get('sources', {})),
+                mb_visual1_sources_verified=len(info.get('mb_visual1', {}).get('sources', {})),
                 gf_visual17_station_sources_verified=len(info.get('gf_visual17', {}).get('sources', {})),
                 gf_visual16_station_sources_verified=len(info.get('gf_visual16', {}).get('sources', {})),
                 gf_visual15_station_sources_verified=len(info.get('gf_visual15', {}).get('sources', {})),

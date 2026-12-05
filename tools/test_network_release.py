@@ -45,7 +45,357 @@ class NetworkReleaseTests(unittest.TestCase):
         shutil.copy2(ROOT / 'audit/pre_gf_visual15.json.gz', self.root / 'audit/pre_gf_visual15.json.gz')
         shutil.copy2(ROOT / 'audit/pre_gf_visual16.json.gz', self.root / 'audit/pre_gf_visual16.json.gz')
         shutil.copy2(ROOT / 'audit/pre_gf_visual17.json.gz', self.root / 'audit/pre_gf_visual17.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_mb_visual10.json.gz', self.root / 'audit/pre_mb_visual10.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_mb_visual9.json.gz', self.root / 'audit/pre_mb_visual9.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_mb_visual8.json.gz', self.root / 'audit/pre_mb_visual8.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_mb_visual7.json.gz', self.root / 'audit/pre_mb_visual7.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_mb_visual6.json.gz', self.root / 'audit/pre_mb_visual6.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_mb_visual5.json.gz', self.root / 'audit/pre_mb_visual5.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_mb_visual4.json.gz', self.root / 'audit/pre_mb_visual4.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_mb_visual3.json.gz', self.root / 'audit/pre_mb_visual3.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_mb_visual2.json.gz', self.root / 'audit/pre_mb_visual2.json.gz')
+        shutil.copy2(ROOT / 'audit/pre_mb_visual1.json.gz', self.root / 'audit/pre_mb_visual1.json.gz')
         shutil.copytree(ROOT / SCENERY, self.root / SCENERY)
+
+    def test_gf_tunnel_uses_one_chord_across_scenery_files(self):
+        west = json.loads((self.root / SCENERY / 'scenery_GF-SM[GF].json').read_bytes())
+        east = json.loads((self.root / SCENERY / 'scenery_GF.json').read_bytes())
+        first, second = west[148], east[74]
+        self.assertEqual((first['wire_type'], second['wire_type']), ('plain_half1_single', 'plain_half2_single'))
+        a, m = wire_endpoints(first)
+        n, b = wire_endpoints(second)
+        self.assertLess(math.dist(m, n), .001)
+        self.assertLess(math.dist(m, tuple((v+w)/2 for v,w in zip(a,b))), .001)
+        self.assertAlmostEqual(first['y'] + first['previous_pole_vertical_offset'], second['y'], places=6)
+        for wire_end, idx, offset in ((a,296,0), (b,1,.3)):
+            ax = west[idx]
+            dx, dz = forward_xz(ax)
+            jaw = (ax['x']/1000 + dz*offset, ax['z']/1000 - dx*offset)
+            self.assertLess(math.dist(jaw, wire_end), .001)
+
+    def test_gf_viaduct_signs_share_both_start_masts(self):
+        rows = json.loads((self.root / SCENERY / 'scenery_[GF]![CME-IME].json').read_bytes())
+        for end, start in ((44,46),(47,43)):
+            self.assertEqual(rows[start]['template_name'], 'Signs/NeutralBeginOtherSide')
+            self.assertEqual(rows[end], dict(rows[start], template_name='Signs/NeutralEnd'))
+
+    def test_mb_branch_uses_single_wire_and_terminates_at_bunker(self):
+        name = 'scenery_IME-FF[CME-IME].json'
+        rows = json.loads(json.loads(gzip.decompress((self.root/'audit/pre_mb_visual2.json.gz').read_bytes()))[name])
+        before = json.loads(json.loads(gzip.decompress((self.root/'audit/pre_mb_visual1.json.gz').read_bytes()))[name])
+        altered = {i for i, (old, new) in enumerate(zip(before,rows)) if old != new}
+        self.assertEqual(altered, {10,82,148,149})
+        new = rows[len(before):]
+        wire = [v for v in new if 'wire_type' in v]
+        self.assertEqual({v['substation'] for v in wire}, {'CME/IME1500'})
+        self.assertEqual({v['wire_type'] for v in wire}, {'plain_single','end_anchor_single','wall_anchor_single'})
+        self.assertEqual(sum(v.get('kind')=='truss' and v.get('tracks')==6 for v in new), 10)
+        self.assertEqual(sum(v.get('pole_type')=='TrussBracket' for v in new),
+                         sum(v.get('steady_arm_type')=='truss_gantry' for v in new))
+        self.assertEqual(sum(v.get('template_name')=='PoleAnchorSingleGuy' for v in new),
+                         sum(v['wire_type']=='end_anchor_single' for v in wire))
+        wall, = [v for v in wire if v['wire_type']=='wall_anchor_single']
+        self.assertLess(math.dist(wire_endpoints(wall)[1],(12313.806,14735.818)),.002)
+
+    def test_mb_visual2_portals_guys_and_wall_runout(self):
+        name = 'scenery_IME-FF[CME-IME].json'
+        original = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual2.json.gz').read_bytes()))[name])
+        scene = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual3.json.gz').read_bytes()))[name])
+        self.assertEqual(len(original) - len(scene), 39)
+        for field, kind, delta in [('pole_type', 'TrussBracket', -39),
+                                   ('template_name', 'PoleAnchor', 11),
+                                   ('template_name', 'PoleAnchorSingleGuy', -11),
+                                   ('steady_arm_type', 'truss_gantry', 0)]:
+            current = sum(r.get(field) == kind for r in scene)
+            previous = sum(r.get(field) == kind for r in original)
+            self.assertEqual(current - previous, delta)
+        fixed, = [r for r in scene if r.get('wire_type') == 'wall_anchor_single']
+        prior, = [r for r in original if r.get('wire_type') == 'wall_anchor_single']
+        self.assertEqual(wire_endpoints(prior)[0], wire_endpoints(fixed)[0])
+        self.assertAlmostEqual(prior['length'] - fixed['length'], 2.25, delta=.05)
+        self.assertEqual(fixed['substation'], prior['substation'])
+
+    def test_mb_shared_tubes_and_crosswire_suspensions(self):
+        name = 'scenery_IME-FF[CME-IME].json'
+        scene = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual4.json.gz').read_bytes()))[name])
+        base = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual3.json.gz').read_bytes()))[name])
+        removed = {618, 683}
+        self.assertTrue(all(base[i]['pole_type'] == 'Bracket' for i in removed))
+        carried = dict(zip((i for i in range(len(base)) if i not in removed), scene))
+        added = scene[len(carried):]
+        self.assertEqual(len(added), 25)
+        self.assertTrue(all(r['pole_type'] == 'TrussBracket' for r in added))
+        for frame, fork, first, second in [(615, 616, 617, 619), (680, 681, 682, 684)]:
+            self.assertEqual(carried[frame], base[frame])
+            self.assertEqual(carried[fork]['pole_type'], 'Bracket')
+            self.assertEqual(carried[first]['steady_arm_type'], 'gantry')
+            self.assertEqual(carried[second]['steady_arm_type'], 'gantry_shared_jaw')
+            for field in ('x', 'y', 'z', 'orientation'):
+                self.assertEqual(carried[fork][field], carried[first][field])
+
+        # Number the running wires from left to right looking into the depot.
+        gaps = {621: [2], 627: [1, 2, 3], 633: [1, 2, 3], 639: [1, 2, 3],
+                645: [1, 2, 3], 651: [1, 2, 3], 657: [1, 2, 3], 663: [1, 2, 3],
+                669: [2, 3], 675: [2]}
+        def project(row, frame):
+            fx, fz = forward_xz(frame)
+            x, z = (row['x'] - frame['x']) / 1000, (row['z'] - frame['z']) / 1000
+            return x*fz-z*fx, x*fx+z*fz
+        for i, expected in gaps.items():
+            frame = carried[i]
+            jaws = []
+            for j in range(i + 1, i + (4 if i == 675 else 5)):
+                row = carried[j]
+                self.assertEqual(row['steady_arm_type'], 'truss_gantry')
+                offset = {'Middle': 0, 'MiddleInner': 0, 'Inner': -.3, 'OutwardsInner': -.3,
+                          'Outer': .3, 'InwardsOuter': .3}[row['cantilever_type']]
+                fx, fz = forward_xz(frame)
+                ax, az = forward_xz(row)
+                jaws.append(project(row, frame)[0] + (fx*ax+fz*az)*offset)
+            jaws.sort()
+            mounts = sorted(x - 2.2 for x, along in (project(r, frame) for r in added) if abs(along) < .01)
+            self.assertEqual(len(mounts), len(expected))
+            for x, j in zip(mounts, expected):
+                self.assertAlmostEqual(x, (jaws[j-1]+jaws[j])/2, delta=.001)
+        old, wall = base[741], carried[741]
+        self.assertEqual(wall['substation'], old['substation'])
+        self.assertEqual(wire_endpoints(wall)[0], wire_endpoints(old)[0])
+        self.assertAlmostEqual(wall['length'] - old['length'], .08, delta=.001)
+        for i, row in enumerate(base):
+            # The bunker stay at MB-Visual2 row 738 moves in MB-Visual5.
+            if (row.get('template_name') == 'PoleAnchor' and i != 738) or row.get('template_name','').startswith('Signs/'):
+                self.assertEqual(carried[i], row)
+
+    def test_mb_turnout_pairs_have_separate_clamps_on_the_crosswire(self):
+        name = 'scenery_IME-FF[CME-IME].json'
+        rows = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual5.json.gz').read_bytes()))[name])
+        old = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual4.json.gz').read_bytes()))[name])
+        # Ordered left to right on each MB truss. Reach is measured from the
+        # contact wire to the outside of the stock lower clamp and upper brace.
+        envelopes = {'MiddleInner': (-.733, .100), 'Inner': (-.733, .100),
+                     'OutwardsInner': (-.100, .733)}
+        for frame, pair, first_spans in ((620, (621, 624), (688, 717)),
+                                         (674, (676, 675), (708, 697))):
+            fx, fz = forward_xz(rows[frame])
+            bounds = []
+            for arm, span in zip(pair, first_spans):
+                # The B2 span at the bunker-side turnout ends in this jaw.
+                x, z = wire_endpoints(rows[span])[int(span == 708)]
+                dx = x - rows[frame]['x'] / 1000
+                dz = z - rows[frame]['z'] / 1000
+                lo, hi = envelopes[rows[arm]['cantilever_type']]
+                bounds.append((dx * fz - dz * fx + lo, dx * fz - dz * fx + hi))
+            self.assertGreater(bounds[1][0] - bounds[0][1], .13)
+        self.assertEqual(rows[670], dict(old[670], cantilever_type='Inner'))
+        for k in (731, 735):
+            self.assertLess(math.dist(wire_endpoints(rows[k])[1], wire_endpoints(old[k])[1]), .002)
+
+    def test_mb_turnout_sleeves_stagger_and_bunker_stay(self):
+        name = 'scenery_IME-FF[CME-IME].json'
+        scene = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual6.json.gz').read_bytes()))[name])
+        previous = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual5.json.gz').read_bytes()))[name])
+
+        def offset(row, frame):
+            fx, fz = forward_xz(frame)
+            dx, dz = (row['x'] - frame['x']) / 1000, (row['z'] - frame['z']) / 1000
+            return dx*fz - dz*fx, dx*fx + dz*fz
+
+        for frame, arms in ((620, (621, 622, 623, 624)), (674, (675, 676, 677))):
+            for i in arms:
+                self.assertEqual(scene[i]['cantilever_type'], previous[i]['cantilever_type'])
+                self.assertEqual(scene[i]['y'], previous[i]['y'])
+                # The stock 18 mm crosswire runs 4.982 mm behind the frame
+                # origin. The coaxial sleeve bores lie within 0.2 mm of local Z=0.
+                self.assertAlmostEqual(offset(scene[i], scene[frame])[1], -.004982, delta=.001)
+        self.assertAlmostEqual(offset(scene[621], previous[621])[0], .06, delta=.001)
+        self.assertAlmostEqual(offset(scene[624], previous[624])[0], 0, delta=.001)
+        self.assertAlmostEqual(offset(scene[743], previous[743])[0], .03, delta=.001)
+
+        # The complete two-footing prefab moves from the far to the near
+        # column while the fixed overhead termination still meets the far leg.
+        def guy_axis(guy, frame):
+            across, along = offset(guy, frame)
+            fx, fz = forward_xz(frame)
+            gx, gz = forward_xz(guy)
+            return across + 2.2*(fx*gx + fz*gz), along + 2.2*(fx*gz - fz*gx)
+
+        frame = scene[679]
+        for guy, shift in ((previous[736], -8.86), (scene[736], 0)):
+            self.assertEqual(guy['template_name'], 'PoleAnchor')
+            self.assertLess(math.dist(guy_axis(guy, frame), (2.2 + shift, 0)), .002)
+        self.assertLess(math.dist(wire_endpoints(previous[735])[1], wire_endpoints(scene[735])[1]), .002)
+
+    def test_mb_bunker_tensioner_and_pair_of_guys_share_the_right_column(self):
+        name = 'scenery_IME-FF[CME-IME].json'
+        scene = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual7.json.gz').read_bytes()))[name])
+        base = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual6.json.gz').read_bytes()))[name])
+        self.assertEqual(len(scene), len(base))
+        self.assertEqual([i for i, (a, b) in enumerate(zip(base, scene)) if a != b], [676, 678, 735])
+        self.assertEqual(scene[676], dict(base[676], cantilever_type='Inner'))
+        self.assertEqual(scene[678], dict(base[678], anchored=True))
+        self.assertEqual(scene[736]['template_name'], 'PoleAnchor')
+
+        def shaft(row, shift):
+            fx, fz = forward_xz(row)
+            return row['x']/1000 + shift*fz, row['z']/1000 - shift*fx
+
+        # The slim frame is seen looking towards the bunker. Its explicit
+        # ground pole is the right-hand column, 8.86 m across from the old end.
+        right = shaft(scene[678], 2.2)
+        left = shaft(scene[679], 2.2 - 8.86*scene[679]['stretch'])
+        self.assertLess(math.dist(shaft(scene[736], 2.2), right), .002)
+        old_start, old_tip = wire_endpoints(base[735])
+        start, tip = wire_endpoints(scene[735])
+        self.assertLess(math.dist(old_tip, left), .09)
+        self.assertLess(math.dist(tip, right), .09)
+        self.assertGreater(math.dist(tip, left), 8.7)
+        self.assertEqual(start, old_start)
+        self.assertLess(math.dist(start, wire_endpoints(scene[708])[1]), .002)
+        self.assertEqual(scene[735]['wire_type'], 'end_anchor_single')
+        self.assertEqual(scene[735]['substation'], 'CME/IME1500')
+        self.assertAlmostEqual(scene[735]['previous_pole_vertical_offset'] + .2, .48, places=4)
+        anchors = [wire_endpoints(w)[1] for w in scene if w.get('wire_type') == 'end_anchor_single']
+        self.assertEqual(sum(math.dist(p, right) < .30 for p in anchors), 1)
+        self.assertFalse(any(math.dist(p, left) < .30 for p in anchors))
+
+    def test_mb_last_mast_and_centered_bunker_termination(self):
+        name = 'scenery_IME-FF[CME-IME].json'
+        base = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual7.json.gz').read_bytes()))[name])
+        rows = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual8.json.gz').read_bytes()))[name])
+        self.assertEqual(len(rows), len(base) + 1)
+        self.assertEqual([i for i, pair in enumerate(zip(base, rows)) if pair[0] != pair[1]],
+                         [682, 683, 684, 685, 737, 738, 739, 741, 742])
+        self.assertEqual(rows[-1]['template_name'], 'BunkerCanopyLug')
+
+        def shaft(row):
+            fx, fz = forward_xz(row)
+            return row['x']/1000 + 2.2*fz, row['z']/1000 - 2.2*fx
+
+        pole = shaft(rows[683])
+        self.assertAlmostEqual(math.dist(pole, shaft(base[683])), 4.4, places=3)
+        for i in (684, 738, 741, 742):
+            self.assertLess(math.dist(shaft(rows[i]), pole), .002)
+        self.assertEqual([rows[i]['template_name'] for i in (684, 738, 741, 742)],
+                         ['PoleFoundation', 'PoleAnchor', 'Signs/DropPantographs', 'Signs/RaisePantographsOtherSide'])
+        self.assertLess(math.dist(wire_endpoints(rows[737])[1], pole), .1)
+        self.assertEqual(wire_endpoints(rows[737])[0], wire_endpoints(base[737])[0])
+        wall = rows[739]
+        self.assertEqual((wall['wire_type'], wall['substation']), ('wall_anchor_canopy_single', 'CME/IME1500'))
+        self.assertEqual(wire_endpoints(wall)[0], wire_endpoints(base[739])[0])
+        self.assertAlmostEqual(wall['previous_pole_vertical_offset'], .039*(wall['length'] - 4), places=6)
+        # The lug lies on the surveyed opening centerline. Its front projects
+        # 18 cm from the facade. Both terminal pins seat in this single lug.
+        fx, fz = forward_xz(rows[-1])
+        x, z = wire_endpoints(wall)[1]
+        dx, dz = x - rows[-1]['x']/1000, z - rows[-1]['z']/1000
+        self.assertAlmostEqual(dx*fz - dz*fx, 0, delta=.001)
+        self.assertAlmostEqual(dx*fx + dz*fz, -.2865, delta=.001)
+        self.assertGreater(math.dist(wire_endpoints(base[739])[1], (x, z)), 3.4)
+
+    def test_mb_recessed_canopy_and_both_wire_ends(self):
+        name = 'scenery_IME-FF[CME-IME].json'
+        previous = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual8.json.gz').read_bytes()))[name])
+        rows = json.loads(json.loads(gzip.decompress((self.root / 'audit/pre_mb_visual9.json.gz').read_bytes()))[name])
+        self.assertEqual(len(rows), len(previous))
+        self.assertEqual([i for i, pair in enumerate(zip(previous, rows)) if pair[0] != pair[1]], [739, 768])
+        old, lug = previous[768], rows[768]
+        self.assertEqual(lug['template_name'], 'BunkerCanopyLug')
+        q = lug['orientation']
+        self.assertAlmostEqual(sum(v*v for v in q.values()), 1)
+        self.assertAlmostEqual(1 - 2*(q['x']**2 + q['z']**2), -1)
+        inward = forward_xz(old)
+        self.assertAlmostEqual(2*(q['x']*q['z'] + q['y']*q['w']), inward[0])
+        self.assertAlmostEqual(1 - 2*(q['x']**2 + q['y']**2), inward[1])
+        wire, old_wire = rows[739], previous[739]
+        self.assertEqual((wire['wire_type'], wire['substation']), ('wall_anchor_canopy_single', 'CME/IME1500'))
+        start, tip = wire_endpoints(wire)
+        old_start, old_tip = wire_endpoints(old_wire)
+        self.assertEqual(start, old_start)
+        self.assertAlmostEqual(wire['previous_pole_vertical_offset'], .039*(wire['length'] - 4), places=6)
+        for axis, component, end, old_end in zip(('x', 'z'), inward, tip, old_tip):
+            shift = (lug[axis] - old[axis])/1000
+            self.assertAlmostEqual(shift, .14*component, delta=.001)
+            self.assertAlmostEqual(end - old_end, shift, delta=.001)
+
+    def test_mb_bunker_recess_and_original_heights(self):
+        name = 'scenery_IME-FF[CME-IME].json'
+        def previous(snapshot):
+            sources = json.loads(gzip.decompress((self.root / 'audit' / snapshot).read_bytes()))
+            return json.loads(sources[name])
+        mb8 = previous('pre_mb_visual9.json.gz')
+        mb9 = previous('pre_mb_visual10.json.gz')
+        scene = json.loads((self.root / SCENERY / name).read_bytes())
+        self.assertEqual(scene[:-1], mb9[:-1])
+        self.assertEqual(scene[739], mb8[739])
+        block = scene[-1]
+        self.assertEqual(block, dict(mb9[-1], y=mb8[-1]['y']))
+        self.assertEqual(block['template_name'], 'BunkerCanopyLug')
+        # Depth is measured perpendicular to the photographed front wall.
+        x, z = block['x']/1000 - 12319.363373, block['z']/1000 - 14732.516541
+        center_depth = -.9951388*x - .09848237*z
+        self.assertAlmostEqual(center_depth - .30 - 3.0416, .0392, delta=.001)
+        # Check the rendered geometry, including Unity's per-span vertical shear.
+        path = ROOT / SCENERY.parent / 'Mesh/Wires/wire_single_canopy_end.obj'
+        vertices, groups = [], {}
+        for line in path.read_text().splitlines():
+            if line.startswith('o '):
+                group = groups.setdefault(line[2:], set())
+            elif line.startswith('v '):
+                vertices.append(tuple(map(float, line.split()[1:])))
+            elif line.startswith('f '):
+                group.update(int(c.split('/')[0]) - 1 for c in line.split()[1:])
+        wire = scene[739]
+        def height(i):
+            _, y, z = vertices[i]
+            return wire['y'] + y + z/40*wire['previous_pole_vertical_offset']
+        mb8_heights = {
+            'Contact.003': (221.5235217, 222.3141236),
+            'Messenger.004': (222.3199564, 223.3231691),
+            'Dropper7.004': (222.1919992, 222.9556352),
+            'TerminationInsulator.004': (223.1307521, 223.3382059),
+            'TerminationInsulator.005': (222.1776203, 222.3800424),
+        }
+        for part, (bottom, top) in mb8_heights.items():
+            with self.subTest(part=part):
+                ys = [height(i) for i in groups[part]]
+                self.assertAlmostEqual(min(ys), bottom, delta=.00001)
+                self.assertAlmostEqual(max(ys), top, delta=.00001)
+
+    def test_mb_canopy_lug_has_two_outward_facing_caps(self):
+        mesh = ROOT / SCENERY.parent / 'Mesh/bunker_canopy_lug.obj'
+        points, faces = [], []
+        for line in mesh.read_text().splitlines():
+            if line.startswith('v '):
+                points.append(tuple(map(float, line.split()[1:])))
+            elif line.startswith('f '):
+                faces.append([int(c.split('/')[0]) - 1 for c in line.split()[1:]])
+        edges = Counter()
+        cap_area = [0.0, 0.0]
+        for face in faces:
+            self.assertEqual(len(face), 3)
+            edges.update(tuple(sorted((p, q))) for p, q in zip(face, face[1:] + face[:1]))
+            a, b, c = [points[i] for i in face]
+            # Y component of the outward normal times the triangle area.
+            area_y = ((b[2]-a[2])*(c[0]-a[0]) - (b[0]-a[0])*(c[2]-a[2]))/2
+            if abs(area_y) > .0001:
+                top = min(a[1], b[1], c[1]) > 1.79
+                self.assertEqual(area_y > 0, top)
+                cap_area[int(top)] += abs(area_y)
+        self.assertEqual(set(edges.values()), {2})
+        for area in cap_area:
+            self.assertAlmostEqual(area, .6*.6, places=5)
+
+    def test_mb_snapshot_verifies_gf_final_even_if_archive_hash_is_updated(self):
+        manifest = self.root / 'audit/network_6m.json'
+        snapshot = self.root / 'audit/pre_mb_visual1.json.gz'
+        prior = json.loads(gzip.decompress(snapshot.read_bytes()))
+        prior['scenery_GF.json'] += ' '
+        raw = gzip.compress(json.dumps(prior).encode(), mtime=0)
+        snapshot.write_bytes(raw)
+        release = json.loads(manifest.read_bytes())
+        release['mb_visual1']['predecessor_sha256'] = sha(raw)
+        manifest.write_text(json.dumps(release))
+        self.assertIn('Invalid pre-MB Visual1 snapshot: GF-Final scenery bytes differ', verify(self.root)['errors'])
 
     def test_gf_predecessor_matches_cs_hb_visual4_bytes(self):
         path = self.root / 'audit/pre_gf_visual10.json.gz'
@@ -722,7 +1072,7 @@ class NetworkReleaseTests(unittest.TestCase):
 
     def test_changed_position_is_rejected(self):
         self.edit_layout(lambda rows: rows[1].update(y=rows[1]['y'] + .01))
-        self.assertIn('GF station final review payload differs: scenery_GF.json', verify(self.root)['errors'])
+        self.assertIn('MB Visual1 review payload differs: scenery_GF.json', verify(self.root)['errors'])
 
     def test_changed_original_overlay_position_is_rejected(self):
         self.edit_layout(lambda rows: rows[1].update(y=rows[1]['y'] + .01), 'scenery_CMS.json')
