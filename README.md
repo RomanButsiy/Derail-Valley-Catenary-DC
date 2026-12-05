@@ -32,24 +32,20 @@ ends at the center of the bunker entrance.
 
 Use Unity Mod Manager 0.27.3 or later. Close the game and move the original
 `Catenary-DC` folder and any previous copy of the vehicle bridge outside `Mods`.
-Install **Derail-Valley-Catenary-DC-0.3.0.zip** from the release assets.
+Install **Derail-Valley-Catenary-DC-0.3.1.zip** from the release assets.
 The core alone provides the network.
 
 ## Electric locomotives
 
-Install **Derail-Valley-Catenary-DC-2WE3-Bridge-0.3.0.zip** from the same
+Install **Derail-Valley-Catenary-DC-2WE3-Bridge-100.3.1.zip** from the same
 release for either locomotive. Both use Custom Car Loader and its prerequisites.
 
-- **2WE3** — choose one model archive from Knsgf's v2.8.0. Use
-  `2WE3CCL.zip` (2.3.9) for sandbox or `2WE3CCL-licence.zip` (2.4.0)
-  with DV Custom Licenses for career. [2WE3 v2.8.0](https://github.com/Knsgf/Derail_Valley_electric_concept/releases/tag/v2.8.0)
-- **WE-4U** — install both `EU07` and `EU07Electrics` from InDev-0.3.1,
-  DV Custom Licenses, and the player package `CatenaryForCCL.zip`.
-  Its own electrics drive the locomotive. The bridge supplies overhead contact
-  even when no 2WE3 models are installed.
-  [WE-4U InDev-0.3.1](https://github.com/Comrad501/Dv-WE-4U/releases/tag/InDev-0.3.1) · [Custom Car Loader Catenary Support](https://github.com/Knsgf/CCL-OCS/releases/tag/v1.1.0)
+- **2WE3** uses Knsgf’s sandbox 2.3.11 or licensed 2.4.2 model. [2WE3 downloads](https://github.com/Knsgf/Derail_Valley_electric_concept/releases/tag/v2.9.1)
+- **WE-4U (EU07)** uses both model folders and CCL-OCS 1.2.1. Choose 0.2.3 for regular play or 0.3.2 for VR testing. [WE-4U releases](https://github.com/Comrad501/Dv-WE-4U/releases) · [CCL-OCS player package](https://github.com/Knsgf/CCL-OCS/releases/download/v1.2.0/CatenaryForCCL.zip)
 
-[Інструкція встановлення українською](docs/INSTALL_RELEASE_UK.md)
+The bridge exposes **Omnipresent electricity** and **Supply voltage override** in Ctrl+F10. The first supplies power away from wires. The second requires physical contact and supplies the vehicle’s nominal voltage. Both preserve electricity charges.
+
+[Release notes and dependencies](docs/RELEASE_0.3.1.md) · [Встановлення українською](docs/INSTALL_RELEASE_UK.md) · [Керівництво 2WE3 українською](docs/2WE3-Manual-UK.pdf)
 
 ## Compatibility
 

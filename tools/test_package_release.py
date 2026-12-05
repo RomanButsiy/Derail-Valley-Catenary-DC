@@ -23,19 +23,20 @@ class ReleaseTests(unittest.TestCase):
             for name in ('LICENSE_CC0.txt', 'LICENSE_MIT.txt', 'NOTICE.md'):
                 shutil.copy2(release.ROOT/name, folder/name)
         shutil.copy2(release.ROOT/'config/network.json', self.core/'network.json')
-        self.write(self.core/'info.json', dict(Id='DerailValleyCatenaryDC', AssemblyName='CatenaryDC.dll', Version='0.3.0'))
-        self.write(self.bridge/'info.json', dict(Id='Catenary-DC', AssemblyName='electric_sim.dll', Version='0.3.0',
-                                                Requirements=['DerailValleyCatenaryDC-0.3.0']))
-        self.write(self.core/'build-info.json', dict(project='Derail-Valley-Catenary-DC', version='0.3.0', configuration='Release',
+        shutil.copy2(release.ROOT/'docs'/release.MANUAL, self.bridge/release.MANUAL)
+        self.write(self.core/'info.json', dict(Id='DerailValleyCatenaryDC', AssemblyName='CatenaryDC.dll', Version='0.3.1'))
+        self.write(self.bridge/'info.json', dict(Id='Catenary-DC', AssemblyName='electric_sim.dll', Version=release.BRIDGE_VERSION,
+                                                Requirements=['DerailValleyCatenaryDC-0.3.1']))
+        self.write(self.core/'build-info.json', dict(project='Derail-Valley-Catenary-DC', version='0.3.1', configuration='Release',
                    core_sha256=release.sha(self.core/'CatenaryDC.dll'), catenary_sha256=release.sha(self.core/'catenary'),
                    parts_sha256=release.sha(self.core/'catenary_parts'), scenery_revision=release.load(release.ROOT/'audit/network_6m.json')['revision']))
-        self.write(self.bridge/'build-info.json', dict(project='Legacy2WE3 bridge', version='0.3.0', configuration='Release',
+        self.write(self.bridge/'build-info.json', dict(project='Legacy2WE3 bridge', version=release.BRIDGE_VERSION, configuration='Release',
                    core_sha256=release.sha(self.core/'CatenaryDC.dll'), controller_sha256=release.sha(self.bridge/'electric_sim.dll'),
-                   release_model_versions={'2WE3':'2.3.9','2WE3-licence':'2.4.0'},
-                   ccl_contact_contract=1, upstream_commit=release.UPSTREAM, build_fix_revision=release.REVISION))
-        self.write(self.bridge/'preparation.json', dict(bridge_version='0.3.0', compiled=True, catenary_engine_copied=False,
-                   simulate_named_arguments_fixed=0, release_model_versions={'2WE3':'2.3.9','2WE3-licence':'2.4.0'},
-                   ccl_contact_contract=1, upstream_commit=release.UPSTREAM, build_fix_revision=release.REVISION))
+                   release_model_versions={'2WE3':'2.3.11','2WE3-licence':'2.4.2'},
+                   ccl_contact_contract=2, upstream_commit=release.UPSTREAM, build_fix_revision=release.REVISION))
+        self.write(self.bridge/'preparation.json', dict(bridge_version=release.BRIDGE_VERSION, compiled=True, catenary_engine_copied=False,
+                   simulate_named_arguments_fixed=0, release_model_versions={'2WE3':'2.3.11','2WE3-licence':'2.4.2'},
+                   ccl_contact_contract=2, upstream_commit=release.UPSTREAM, build_fix_revision=release.REVISION))
 
     def write(self, path, data):
         # Windows PowerShell 5 writes these JSON receipts as UTF-8 with BOM.
@@ -62,7 +63,9 @@ class ReleaseTests(unittest.TestCase):
                     import hashlib
                     self.assertEqual(hashlib.sha256(archive.read(folder+'/'+name)).hexdigest(), expected)
         sums = (self.output/'SHA256SUMS.txt').read_text().splitlines()
-        self.assertEqual(len(sums), 4)
+        self.assertEqual(len(sums), 6)
+        self.assertEqual(release.sha(self.output/release.MANUAL), release.sha(self.bridge/release.MANUAL))
+        self.assertIn(release.BRIDGE_VERSION, report['components'][1]['file'])
         for line in sums:
             digest, name = line.split('  ', 1)
             self.assertEqual(release.sha(self.output/name), digest)
@@ -96,7 +99,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_wrong_upstream_rejected(self):
         self.change(self.bridge/'build-info.json', upstream_commit='4d1a6a6')
-        with self.assertRaisesRegex(ValueError, '03d9de6'):
+        with self.assertRaisesRegex(ValueError, release.DEFAULT_REVISION):
             self.package()
 
     def test_extra_game_dll_or_override_rejected(self):
@@ -110,6 +113,16 @@ class ReleaseTests(unittest.TestCase):
     def test_versions_must_match(self):
         self.change(self.bridge/'info.json', Version='0.1.0')
         with self.assertRaisesRegex(ValueError, 'versions differ'):
+            self.package()
+
+    def test_bridge_depends_on_the_core_release_series(self):
+        self.change(self.bridge/'info.json', Requirements=['DerailValleyCatenaryDC-' + release.BRIDGE_VERSION])
+        with self.assertRaisesRegex(ValueError, 'core dependency'):
+            self.package()
+
+    def test_translated_manual_must_match_original_upload(self):
+        (self.bridge/release.MANUAL).write_bytes(b'stale document')
+        with self.assertRaisesRegex(ValueError, 'hash mismatch'):
             self.package()
 
     def test_stale_controller_is_rejected(self):

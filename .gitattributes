@@ -7,4 +7,5 @@
 *.cmd text eol=crlf
 *.fbx binary
 *.png binary
+*.pdf binary
 *.blend binary

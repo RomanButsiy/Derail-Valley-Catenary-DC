@@ -2,24 +2,35 @@
 
 ## CCL pantograph contact
 
-Run this test once per supported importer tag with .NET SDK 10 or later. Use a separate output directory for each tag so that MSBuild always compiles the selected source.
+Run the importer tests with .NET SDK 10. The 1.2.1 ZIP is distributed under tag `v1.2.0`. Its source revision is `8432b09d33676f7b7591440026f536698aec7d99`.
 
 ```powershell
-git clone --depth 1 --branch v1.0.0 https://github.com/Knsgf/CCL-OCS ../CCL-OCS-1.0
-git clone --depth 1 --branch v1.1.0 https://github.com/Knsgf/CCL-OCS ../CCL-OCS-1.1
-foreach ($tag in '1.0','1.1') {
-    $source = (Resolve-Path "../CCL-OCS-$tag").Path
-    $out = (Join-Path (Get-Location).Path "../ccl-test-$tag")
-    dotnet build tests/CclContact/CclContact.csproj -c Release "-p:CclSource=$source" --artifacts-path $out
+git clone https://github.com/Knsgf/CCL-OCS ../CCL-OCS
+foreach ($ref in 'v1.0.0','v1.1.0','8432b09d33676f7b7591440026f536698aec7d99') {
+    git -C ../CCL-OCS checkout --detach $ref
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    $source = (Resolve-Path ../CCL-OCS).Path
+    $out = Join-Path (Get-Location).Path "../ccl-test-$ref"
+    dotnet build tests/CclContact/CclContact.csproj -m:1 -c Release "-p:CclSource=$source" --artifacts-path $out
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     dotnet "$out/bin/CclContact/release/CclContact.dll"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
 }
 ```
 
-The runner compiles the unmodified upstream importer controller and uses its normal reflection lookup, initialization, delegates and ticks against the production bridge and public network API. Game ports, transforms and the sampled world are test doubles. It checks live and dead overhead, a physical gap, load accounting for two collectors, world unload/reload, and original-engine detection.
+The contact runner compiles the upstream pantograph controller with the production facade and tests live and dead wire, contact loss, two collectors' loads and world reload against simulated transforms and ports.
 
-In the published WE-4U InDev-0.3.1 `EU07/ccl_bundle`, the locomotive uses the pantograph controller proxy and the power bus bar. The sandbox and career 2WE3 v2.8.0 bundles both use the `WE6981A` and `WE6981B` livery prefixes recognized by the stock 2WE3 controller.
+For release binaries, run the following command with the extracted player packages and the game's managed references. The five arguments are directories. The test reads the supplied DLLs and exercises the published CCL bus, the bridge settings, both meters and their career electricity debt components.
+
+```powershell
+dotnet run --project tests/ReleasePower -c Release -- $coreFolder $bridgeFolder $cclOcsFolder $gameManaged $ummFolder
+```
+
+The test supplies controlled contact and load values and a unit tariff. It covers a 3000 V vehicle on a 750 V supply, a physical wire gap, setting changes during use and all four combinations. Native Unity rendering, an actual locomotive run and an in-game service payment require a game session.
+
+The same runner exercises the shipped 2WE3 collector and main breaker in Release mode with both collectors stowed. It checks the 1500 V roof supply, the career charge and the interlock when omnipresent power is disabled. For headless execution it substitutes the identity rotation for Unity's native `Quaternion.AngleAxis` in memory. The collector's two animation poses are unused in these checks.
+
+The 0.2.3 and 0.3.2 WE‑4U bundles contain the pantograph, power bus and electricity meter proxies. Both current 2WE3 packs contain the `WE6981A` and `WE6981B` identifiers expected by the vehicle controller.
 
 ## FRC Visual2
 

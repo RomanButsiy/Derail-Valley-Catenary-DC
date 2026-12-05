@@ -36,7 +36,7 @@ Debug network Reload reconstructs the network. A controller can stay subscribed
 to SimulationStep across that operation; it must still detach on actual world
 unload. The optional bridge follows that distinction.
 
-The optional 0.3.0 bridge provides UMM ID `Catenary-DC` for 2WE3 model packs.
+The optional 100.3.1 bridge provides UMM ID `Catenary-DC` for 2WE3 model packs.
 Stock CatenaryForCCL discovers `electric_sim.catenary.overhead_equipment, electric_sim`
 by reflection. The bridge assembly therefore uses the name `electric_sim.dll`.
 Its static `system` property returns a contact provider while the core is ready.
@@ -44,3 +44,10 @@ Activation and deactivation events forward to the core. The bound instance
 method forwards the four collector transforms and current to `QueryRelativeContact`.
 The core recognizes its own bridge assembly marker when checking for the original OCS.
 WE-4U keeps its own traction controller and both of its original UMM packages.
+
+CCL-OCS 1.2.1 also reads the static properties `omnipresent_power` and `voltage_cheat`
+on `electric_sim.catenary_editor.editor_settings, electric_sim`. It subscribes to
+`omni_cheat_toggle` and `voltage_cheat_toggle` (both `Action<bool>`). The 2WE3
+collector reads the same state. Physical queries still return the sampled wire height
+and substation voltage. The vehicle's power bus applies the selected mode and its meter
+continues to account for the energy used.

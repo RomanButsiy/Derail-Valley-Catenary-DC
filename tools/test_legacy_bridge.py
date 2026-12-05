@@ -16,12 +16,12 @@ LEGACY_SOURCE = None
 class GeneratorTests(unittest.TestCase):
     def setUp(self):
         if SOURCE is None:
-            self.skipTest('Pass --source with the 03d9de6 author checkout for integration tests.')
+            self.skipTest('Pass --source with the cb40e49 author checkout for integration tests.')
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.work = Path(self.temp.name)
         self.source = self.work/'upstream'
-        manifest = json.loads((bridge.ROOT/'compat/Legacy2WE3/upstreams/03d9de6.json').read_text())
+        manifest = json.loads((bridge.ROOT/'compat/Legacy2WE3/upstreams/cb40e49.json').read_text())
         for name in manifest['source_files']:
             dest = self.source/name
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -34,16 +34,16 @@ class GeneratorTests(unittest.TestCase):
     def test_new_source_preserves_author_controller(self):
         before = {p.relative_to(self.source):p.read_bytes() for p in self.source.rglob('*') if p.is_file()}
         report = self.prepare()
-        self.assertEqual(report['upstream_commit'], bridge.UPSTREAM_REVISIONS['03d9de6'])
+        self.assertEqual(report['upstream_commit'], bridge.UPSTREAM_REVISIONS['cb40e49'])
         self.assertEqual(report['simulate_named_arguments_fixed'], 0)
-        self.assertEqual(len(report['verified_files']), 52)
-        self.assertEqual(report['source_pack_version'], '2.3.8')
-        self.assertEqual(report['release_model_versions'], {'2WE3': '2.3.9', '2WE3-licence': '2.4.0'})
+        self.assertEqual(len(report['verified_files']), 51)
+        self.assertEqual(report['source_pack_version'], '2.4.2')
+        self.assertEqual(report['release_model_versions'], {'2WE3': '2.3.11', '2WE3-licence': '2.4.2'})
         self.assertFalse(report['compiled'])
         for folder in ('circuit', 'unit_A', 'unit_B', 'devices', 'utilities'):
             for path in (self.output/folder).rglob('*.cs'):
-                if path.name == 'pantograph.cs':
-                    continue  # Compared against the exact API-only transformation below.
+                if path.name in ('pantograph.cs', 'main_circuit_breaker.cs'):
+                    continue  # Both adaptations are compared in full below.
                 self.assertEqual(path.read_bytes(), (self.source/'WE6SIM'/path.relative_to(self.output)).read_bytes())
         for name, data in before.items():
             self.assertEqual((self.source/name).read_bytes(), data)
@@ -54,8 +54,19 @@ class GeneratorTests(unittest.TestCase):
         expected = (self.source/'WE6SIM/devices/pantograph.cs').read_text(encoding='utf-8-sig')
         expected = expected.replace('using electric_sim.catenary;', 'using CatenaryDC.Api;').replace(
             'overhead_equipment.system.relative_wire_height_and_voltage(', 'CatenaryApi.QueryRelativeContact(')
+        expected = expected.replace('infinite_power   { get; set; }',
+                                    'infinite_power => electric_sim.catenary_editor.editor_settings.omnipresent_power;')
+        expected = expected.replace('voltage_override { get; set; }',
+                                    'voltage_override => electric_sim.catenary_editor.editor_settings.voltage_cheat;')
+        expected = expected.replace('#if DEBUG\n        if (infinite_power)', '        if (infinite_power)').replace(
+            '            return;\n        }\n#endif\n\n        bool', '            return;\n        }\n\n        bool')
         self.assertEqual(pan, expected)
         self.assertEqual(pan.count('CatenaryApi.QueryRelativeContact('), 2)
+        breaker = Path('unit_A/main_circuit_breaker.cs')
+        original = (self.source/'WE6SIM'/breaker).read_text(encoding='utf-8-sig')
+        condition = '            if (pantograph.infinite_power)\n                return true;'
+        self.assertIn('#if DEBUG\n' + condition + '\n#endif', original)
+        self.assertEqual((self.output/breaker).read_text(), original.replace('#if DEBUG\n' + condition + '\n#endif', condition))
         spawn = (self.output/'car_spawn_handler.cs').read_text()
         self.assertEqual(spawn.count('CatenaryApi.SimulationStep += simulate_all_units;'), 1)
         self.assertEqual(spawn.count('CatenaryApi.SimulationStep -= simulate_all_units;'), 1)
@@ -70,11 +81,11 @@ class GeneratorTests(unittest.TestCase):
         root = ET.parse(self.output/'Legacy2WE3.csproj')
         self.assertEqual(root.findtext('./PropertyGroup/TargetFramework'), 'net48')
         self.assertEqual(root.findtext('./PropertyGroup/LangVersion'), '14.0')
-        self.assertEqual(root.findtext('./PropertyGroup/Version'), '0.3.0')
+        self.assertEqual(root.findtext('./PropertyGroup/Version'), '100.3.1')
         self.assertFalse(root.findall('.//Target[@Name="PostBuild"]'))
         self.assertTrue(all(r.findtext('Private')=='false' for r in root.findall('.//Reference')))
         info = json.loads((self.output/'info.json').read_text())
-        self.assertEqual(info['Requirements'], ['DerailValleyCatenaryDC-0.3.0'])
+        self.assertEqual(info['Requirements'], ['DerailValleyCatenaryDC-0.3.1'])
         self.assertEqual(info['Id'], 'Catenary-DC')
         self.assertEqual(root.findtext('./PropertyGroup/AssemblyName'), 'electric_sim')
         self.assertEqual(info['AssemblyName'], 'electric_sim.dll')

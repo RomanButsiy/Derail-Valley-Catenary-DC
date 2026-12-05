@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 · Bridge 100.3.1
+
+- Packaged the accepted MB Visual10 network and updated the optional bridge to Knsgf’s public 2.9.2 controller.
+- Added the two paid-power options for 2WE3 and the CCL-OCS 1.2.1 power bus. Each vehicle uses its own nominal voltage.
+- Added the Ukrainian 2WE3 operating manual and refreshed locomotive downloads. [Release details](docs/RELEASE_0.3.1.md)
+
+
 ## Unreleased
 
 - Complete the GF passenger yard and D2–D7 with GF1100 trolley. Pair masts between adjacent D tracks and keep D1S clear. Extend the GF1500 approach to the opposite crane road and provide GF1100 side pickup under the crane.

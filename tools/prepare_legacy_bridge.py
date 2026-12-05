@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prepare OPTIONAL 2WE3 controller in an ignored build workspace, never in the core.
-Defaults to the v2.8.0 controller; older pinned profiles remain available.
+Defaults to the public 2.9.2 controller; older pinned profiles remain available.
 No binaries or locomotive implementation are included in the catenary repository.
 """
 from __future__ import annotations
@@ -17,10 +17,13 @@ ALLOWED_DIRS = ('devices', 'circuit', 'unit_A', 'unit_B', 'utilities')
 # The stock 2WE3 CCL pack declares AdditionalDependencies: Catenary-DC.
 # Only this optional controller provides that legacy ID; it contains no OCS engine.
 BRIDGE_ID = 'Catenary-DC'
-BUILD_FIX_REVISION = 'legacy2we3-upstream.3'
+BUILD_FIX_REVISION = 'legacy2we3-upstream.4'
 LEGACY_LANGUAGE_VERSION = '14.0'
-BRIDGE_VERSION = '0.3.0'
+BRIDGE_VERSION = '100.3.1'
+CORE_VERSION = json.loads((ROOT/'info.json').read_bytes())['Version']
+DEFAULT_REVISION = 'cb40e49'
 UPSTREAM_REVISIONS = {
+    'cb40e49': 'cb40e493f78e310e468b4339853fb9817e16b825',
     '03d9de6': '03d9de65c874797718accae865295862ab588d62',
     'e0b78cb': 'e0b78cb7943ca4d7cde112065b863139dae0c7b0',
     '4d1a6a6': '4d1a6a691415b6f08f9a76fbafdc8357485e277a',
@@ -33,6 +36,16 @@ def replace_once(text: str, old: str, new: str, label: str) -> str:
     if text.count(old) != 1:
         raise ValueError(f'Unexpected upstream structure: {label}. No original file will be changed.')
     return text.replace(old, new, 1)
+
+
+def enable_omnipresent_block(source: str, condition: str) -> str:
+    # The stock 2WE3 guards these two player-facing branches with DEBUG.
+    # Match only the requested condition and its indented body.
+    guarded = rf'^#if DEBUG\n([ \t]+if \({re.escape(condition)}\)\n(?:[ \t]+[^\n]*\n)+)#endif\n'
+    adjusted, count = re.subn(guarded, r'\1', source, flags=re.MULTILINE)
+    if count != 1:
+        raise ValueError(f'Unexpected upstream omnipresent-power branch: {condition}')
+    return adjusted
 
 
 def fix_simulate_named_arguments(caller: str, callee: str) -> str:
@@ -93,7 +106,7 @@ def verify_source(source: Path, upstream_revision: str) -> dict:
     return fingerprints
 
 
-def prepare(source: Path, output: Path, core_dll: Path, upstream_revision: str = '03d9de6') -> dict:
+def prepare(source: Path, output: Path, core_dll: Path, upstream_revision: str = DEFAULT_REVISION) -> dict:
     source, output, core_dll = source.resolve(), output.resolve(), core_dll.resolve()
     if source == output or source in output.parents:
         raise ValueError('Output must be outside the original upstream directory.')
@@ -126,7 +139,7 @@ def prepare(source: Path, output: Path, core_dll: Path, upstream_revision: str =
         caller_path.write_text(fix_simulate_named_arguments(caller, callee), encoding='utf-8')
         named_arguments_fixed = 2
     else:
-        signature = ('public void simulate(bool permit_commutation)' if upstream_revision == '03d9de6'
+        signature = ('public void simulate(bool permit_commutation)' if upstream_revision in ('cb40e49', '03d9de6')
                      else 'public async Task simulate(bool permit_commutation)')
         if (callee.count(signature) != 1 or any(caller.count(f'_circuit.simulate(permit_commutation: {v})') != 1
                                                  for v in ('true', 'false'))):
@@ -139,7 +152,27 @@ def prepare(source: Path, output: Path, core_dll: Path, upstream_revision: str =
     if text.count(before) != 2:
         raise ValueError('Expected exactly two collector contact queries.')
     text = text.replace(before, 'CatenaryApi.QueryRelativeContact(')
-    pantograph.write_text(text, encoding='utf-8')
+    # In older optional profiles the author had not yet added the voltage gate.
+    if upstream_revision != DEFAULT_REVISION:
+        for kind, voltage in (('wire', 1500), ('rail', 1000)):
+            marker = f'            if ({kind}_height == null'
+            text = replace_once(text, marker,
+                f'            if (voltage_override)\n                supply_voltage = {voltage}.0f;\n' + marker,
+                kind + ' contact voltage')
+        text = replace_once(text, 'public static bool infinite_power { get; set; }',
+            'public static bool infinite_power { get; set; }\n    public static bool voltage_override { get; set; }',
+            'legacy cheat switches')
+    # Read the same toggles as the CCL bus without initializing Unity collector
+    # transforms when UMM loads settings before the first vehicle is spawned.
+    for flag, setting in (('infinite_power', 'omnipresent_power'), ('voltage_override', 'voltage_cheat')):
+        pattern = rf'public static bool {flag} +{{ get; set; }}'
+        text, count = re.subn(pattern, f'public static bool {flag} => electric_sim.catenary_editor.editor_settings.{setting};', text)
+        if count != 1:
+            raise ValueError(f'Unexpected upstream collector switch: {flag}')
+    pantograph.write_text(enable_omnipresent_block(text, 'infinite_power'), encoding='utf-8')
+    breaker = output/'unit_A/main_circuit_breaker.cs'
+    breaker.write_text(enable_omnipresent_block(breaker.read_text(encoding='utf-8-sig'),
+                                                'pantograph.infinite_power'), encoding='utf-8')
 
     spawn = (source/'WE6SIM/car_spawn_handler.cs').read_text(encoding='utf-8-sig')
     spawn = spawn.replace('using electric_sim.catenary;', 'using CatenaryDC.Api;')
@@ -203,19 +236,20 @@ def prepare(source: Path, output: Path, core_dll: Path, upstream_revision: str =
     info={'Id':BRIDGE_ID,'DisplayName':'Catenary DC — 2WE3 and CCL vehicle bridge','Version':BRIDGE_VERSION,
           'ManagerVersion':'0.27.3','AssemblyName':'electric_sim.dll','EntryMethod':'electric_sim.Main.Load',
           'Author':'Knsgf vehicle implementation; compatibility adaptation by RomanButsiy',
-          'Requirements':['DerailValleyCatenaryDC-' + BRIDGE_VERSION]}
+          'HomePage':'https://github.com/RomanButsiy/Derail-Valley-Catenary-DC/releases',
+          'Requirements':['DerailValleyCatenaryDC-' + CORE_VERSION]}
     (output/'info.json').write_text(json.dumps(info,indent=2)+'\n')
     pack_asset = source / 'unity_project/Assets/_CCL_CARS/WE6A/WE6_pack.asset'
     source_pack_version = re.search(r'^  Version: ([\d.]+)$', pack_asset.read_text(encoding='utf-8-sig'), re.M)[1]
     release_packs = {'2WE3': source_pack_version}
-    if upstream_revision == '03d9de6':
-        profile = json.loads((ROOT/'compat/Legacy2WE3/upstreams/03d9de6.json').read_bytes())
+    if upstream_revision in (DEFAULT_REVISION, '03d9de6'):
+        profile = json.loads((ROOT/'compat/Legacy2WE3/upstreams'/(upstream_revision + '.json')).read_bytes())
         release_packs = profile['release_model_versions']
     report={'upstream_commit':UPSTREAM_REVISIONS[upstream_revision],
             'upstream_revision':upstream_revision,'bridge_version':BRIDGE_VERSION,
             'source_pack_version':source_pack_version, 'ccl_pack_version':release_packs['2WE3'],
             'release_model_versions':release_packs,
-            'ccl_contact_contract':1,
+            'ccl_contact_contract':2,
             'source':str(source),'core_dll_requested':str(core_dll),
             'verified_files':fingerprints,'copied_implementation_cs':copied,
             'contact_queries_redirected':2,'catenary_engine_copied':False,
@@ -233,7 +267,7 @@ if __name__=='__main__':
     parser.add_argument('--source',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--core-dll',type=Path,required=True)
-    parser.add_argument('--upstream-revision',choices=tuple(UPSTREAM_REVISIONS),default='03d9de6')
+    parser.add_argument('--upstream-revision',choices=tuple(UPSTREAM_REVISIONS),default=DEFAULT_REVISION)
     args=parser.parse_args()
     try:
         report=prepare(args.source,args.output,args.core_dll,args.upstream_revision)

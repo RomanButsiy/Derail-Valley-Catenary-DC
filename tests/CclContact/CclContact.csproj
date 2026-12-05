@@ -8,7 +8,7 @@
     <ControllerSource>$(CclSource)/catenary_for_CCL.importer/pantograph/pantograph_sim_controller.cs</ControllerSource>
   </PropertyGroup>
   <Target Name="CheckImporter" BeforeTargets="PrepareForBuild">
-    <Error Condition="!Exists('$(ControllerSource)')" Text="Pass -p:CclSource=ABSOLUTE_PATH to the Knsgf/CCL-OCS v1.0.0 or v1.1.0 checkout." />
+    <Error Condition="!Exists('$(ControllerSource)')" Text="Pass -p:CclSource=ABSOLUTE_PATH to the Knsgf/CCL-OCS v1.0, v1.1 or 1.2.1 checkout." />
   </Target>
   <ItemGroup>
     <ProjectReference Include="Bridge/Bridge.csproj" />

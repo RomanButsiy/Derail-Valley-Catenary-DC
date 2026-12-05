@@ -42,3 +42,9 @@ The FF passenger station layout and its slim-gantry registration arms come
 from Knsgf's v2.9.0, commit `ba44c0df9c0b62760bbb4aefb015839c166293e9`.
 The SM station layout was compared with the same release. The models and
 meshes for the two new arms retain their original Unity asset identities.
+
+The 100.3.1 bridge tracks Knsgf’s public vehicle controller on the game-licence branch at
+`cb40e493f78e310e468b4339853fb9817e16b825` (controller 2.9.2). Its inventory is
+in `compat/Legacy2WE3/upstreams/cb40e49.json`. The power controls implement Knsgf’s
+CCL-OCS settings contract. The 2WE3 operating manual is by Knsgf. RomanButsiy
+translated the manual into Ukrainian without substantive changes.

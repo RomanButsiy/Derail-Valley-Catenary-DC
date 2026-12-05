@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package a matching pair of Release ready-to-install folders for GitHub.
+"""Package a matching pair of Release ready-to-install folders for a release.
 
 Does not build, install, publish, or bundle CCL/models/game DLLs. Validates the
 existing build receipts and hashes, then creates two separate UMM ZIP files.
@@ -14,11 +14,14 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = '03d9de65c874797718accae865295862ab588d62'
-REVISION = 'legacy2we3-upstream.3'
+from prepare_legacy_bridge import BRIDGE_VERSION, BUILD_FIX_REVISION, DEFAULT_REVISION, UPSTREAM_REVISIONS
+
+UPSTREAM = UPSTREAM_REVISIONS[DEFAULT_REVISION]
+REVISION = BUILD_FIX_REVISION
+MANUAL = '2WE3-Manual-UK.pdf'
 COMMON = {'info.json', 'build-info.json', 'LICENSE_CC0.txt', 'LICENSE_MIT.txt', 'NOTICE.md'}
 CORE_FILES = COMMON | {'CatenaryDC.dll', 'catenary', 'catenary_parts', 'network.json', 'Scenery/README.md'}
-BRIDGE_FILES = COMMON | {'electric_sim.dll', 'preparation.json'}
+BRIDGE_FILES = COMMON | {'electric_sim.dll', 'preparation.json', MANUAL}
 
 
 def sha(path):
@@ -59,22 +62,23 @@ def validate(core, bridge):
     require(cb['project'] == 'Derail-Valley-Catenary-DC' and bb['project'] == 'Legacy2WE3 bridge', 'Wrong build receipts.')
     require(cb['configuration'] == bb['configuration'] == 'Release', 'Publish Release builds for both components.')
     require(re.fullmatch(r'\d+\.\d+\.\d+', ci['Version']) is not None, 'Invalid core version.')
-    require(ci['Version'] == cb['version'] == bi['Version'] == bb['version'] == prep['bridge_version'], 'Component versions differ.')
+    require(ci['Version'] == cb['version'] and bi['Version'] == bb['version'] == prep['bridge_version'] == BRIDGE_VERSION, 'Component versions differ.')
     require(ci['Version'] == load(ROOT/'info.json')['Version'], 'Release version differs from this checkout.')
     require(bi['Requirements'] == ['DerailValleyCatenaryDC-' + ci['Version']], 'Unexpected bridge core dependency.')
-    require(bb['upstream_commit'] == prep['upstream_commit'] == UPSTREAM, 'Expected the 03d9de6 bridge.')
-    profile = load(ROOT/'compat/Legacy2WE3/upstreams/03d9de6.json')
+    require(bb['upstream_commit'] == prep['upstream_commit'] == UPSTREAM, f'Expected the {DEFAULT_REVISION} bridge.')
+    profile = load(ROOT/'compat/Legacy2WE3/upstreams'/(DEFAULT_REVISION + '.json'))
     require(bb.get('release_model_versions') == prep.get('release_model_versions') == profile['release_model_versions'],
             'Incorrect 2WE3 release pack versions.')
-    require(bb.get('ccl_contact_contract') == prep.get('ccl_contact_contract') == 1,
+    require(bb.get('ccl_contact_contract') == prep.get('ccl_contact_contract') == 2,
             'Missing CCL contact compatibility in bridge receipts.')
     require(bb['build_fix_revision'] == prep['build_fix_revision'] == REVISION, 'Bridge generator/builder mismatch.')
     require(prep['compiled'] is True and prep['catenary_engine_copied'] is False, 'Expected a compiled controller-only bridge.')
-    require(prep['simulate_named_arguments_fixed'] == 0, 'Obsolete solver fix applied to 03d9de6.')
+    require(prep['simulate_named_arguments_fixed'] == 0, 'Unexpected solver fix in the release controller.')
     require('source' not in prep and 'core_dll_requested' not in prep, 'Public bridge metadata still contains local workspace paths.')
     require(cb['scenery_revision'] == load(ROOT/'audit/network_6m.json')['revision'], 'Core scenery revision is stale.')
     for name, key in [('CatenaryDC.dll', 'core_sha256'), ('catenary', 'catenary_sha256'), ('catenary_parts', 'parts_sha256')]:
         check_hash(core, name, cb[key])
+    check_hash(bridge, MANUAL, sha(ROOT/'docs'/MANUAL))
     check_hash(bridge, 'electric_sim.dll', bb['controller_sha256'])
     require(bb['core_sha256'] == cb['core_sha256'], 'Bridge was built against a different core DLL.')
     require(load(core/'network.json') == load(ROOT/'config/network.json'), 'Unexpected network profile in release core.')
@@ -106,18 +110,21 @@ def package(core, bridge, output):
     components = []
     for source, files, name in [(core, CORE_FILES, 'Derail-Valley-Catenary-DC'),
                                 (bridge, BRIDGE_FILES, 'Derail-Valley-Catenary-DC-2WE3-Bridge')]:
-        archive = output / (name + '-' + version + '.zip')
+        component_version = load(source/'info.json')['Version']
+        archive = output / (name + '-' + component_version + '.zip')
         make_zip(source, files, archive, name)
-        components.append(dict(file=archive.name, sha256=sha(archive),
+        components.append(dict(file=archive.name, version=component_version, sha256=sha(archive),
                                contents={n:sha(source/n) for n in sorted(files)}))
     (output/'INSTALL_UK.md').write_bytes((ROOT/'docs/INSTALL_RELEASE_UK.md').read_bytes())
+    (output/MANUAL).write_bytes((bridge/MANUAL).read_bytes())
+    (output/'RELEASE_NOTES.md').write_bytes((ROOT/'docs/RELEASE_0.3.1.md').read_bytes())
     commit, dirty = None, None
     try:
         commit = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], stderr=subprocess.DEVNULL, text=True).strip()
         dirty = bool(subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain', '--untracked-files=no'], text=True))
     except (OSError, subprocess.CalledProcessError):
         pass
-    report = dict(version=version, upstream_commit=UPSTREAM, packaging_checkout_commit=commit,
+    report = dict(version=version, bridge_version=BRIDGE_VERSION, ccl_ocs_version='1.2.1', manual_sha256=sha(output/MANUAL), upstream_commit=UPSTREAM, packaging_checkout_commit=commit,
                   packaging_checkout_dirty=dirty, core_sha256=cb['core_sha256'],
                   controller_sha256=bb['controller_sha256'], scenery_revision=cb['scenery_revision'],
                   components=components, ccl_and_vehicle_models_included=False,

@@ -5,11 +5,11 @@ param([Parameter(Mandatory=$true)][string]$OriginalSourceDirectory,
       [Parameter(Mandatory=$true)][string]$CoreReadyDirectory,
       [Parameter(Mandatory=$true)][string]$GameDirectory,
       [ValidateSet('Release','Debug')][string]$Configuration='Release',
-      [ValidateSet('03d9de6','e0b78cb','4d1a6a6')][string]$UpstreamRevision='03d9de6')
+      [ValidateSet('cb40e49','03d9de6','e0b78cb','4d1a6a6')][string]$UpstreamRevision='cb40e49')
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $Root=Split-Path -Parent $PSScriptRoot
-$Revision='legacy2we3-upstream.3'
+$Revision='legacy2we3-upstream.4'
 $log=$null
 function RequireFile([string]$Path) { if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "Missing file: $Path" } }
 function WriteBuildLine([string]$Message, [string]$LogPath) {
@@ -30,8 +30,9 @@ try {
     $dll=Join-Path $Core 'CatenaryDC.dll'; RequireFile $dll
     RequireFile (Join-Path $Core 'info.json')
     $coreMod=Get-Content -LiteralPath (Join-Path $Core 'info.json') -Raw | ConvertFrom-Json
-    if ($coreMod.Id -ne 'DerailValleyCatenaryDC' -or [version]$coreMod.Version -lt [version]'0.3.0') {
-        throw 'The new bridge requires Catenary DC 0.3.0 or newer.'
+    $minimumCore = (Get-Content -Raw -LiteralPath (Join-Path $Root 'info.json') | ConvertFrom-Json).Version
+    if ($coreMod.Id -ne 'DerailValleyCatenaryDC' -or [version]$coreMod.Version -lt [version]$minimumCore) {
+        throw "This bridge requires Catenary DC $minimumCore or newer."
     }
     RequireFile (Join-Path $Core 'build-info.json')
     $coreInfo=Get-Content -LiteralPath (Join-Path $Core 'build-info.json') -Raw | ConvertFrom-Json
@@ -59,6 +60,7 @@ try {
     $prepPath=Join-Path $work 'preparation.json'; RequireFile $prepPath
     $prep=Get-Content -LiteralPath $prepPath -Raw | ConvertFrom-Json
     $expectedCommit = @{
+        'cb40e49'='cb40e493f78e310e468b4339853fb9817e16b825'
         '03d9de6'='03d9de65c874797718accae865295862ab588d62'
         'e0b78cb'='e0b78cb7943ca4d7cde112065b863139dae0c7b0'
         '4d1a6a6'='4d1a6a691415b6f08f9a76fbafdc8357485e277a'
@@ -93,6 +95,7 @@ try {
     $stage=Join-Path (Join-Path $build 'ready-to-install') 'Derail-Valley-Catenary-DC-2WE3-Bridge'
     New-Item -ItemType Directory -Path $stage -Force | Out-Null
     Copy-Item -LiteralPath $result -Destination $stage
+    Copy-Item -LiteralPath (Join-Path $Root 'docs/2WE3-Manual-UK.pdf') -Destination $stage
     Copy-Item -LiteralPath (Join-Path $work 'info.json') -Destination $stage
     foreach ($file in @('LICENSE_CC0.txt','LICENSE_MIT.txt','NOTICE.md')) { Copy-Item -LiteralPath (Join-Path $Root $file) -Destination $stage }
     $prep.compiled=$true

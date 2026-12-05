@@ -1,4 +1,4 @@
-// CatenaryForCCL 1.0/1.1 discovers these exact names by reflection and binds
+// CatenaryForCCL 1.0–1.2.1 discovers these exact names by reflection and binds
 // the instance method to a closed delegate for each pantograph.
 using System;
 using CatenaryDC.Api;
