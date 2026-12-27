@@ -108,8 +108,17 @@ def run(upstream=None):
     def prefix_digest(path, appended_rows):
         lines = path.read_bytes().splitlines(keepends=True)
         return hashlib.sha256(b''.join(lines[:-appended_rows])).hexdigest()
+    # FF is still the pinned upstream yard with a subsequent DC supply change.
+    # Check the original import against the byte-exact predecessor and the
+    # working copy against the current manifest in verify_network_release.
+    def imported_digest(name):
+        if name == arm_catalog:
+            return prefix_digest(ROOT/name, 2)
+        if name == 'unity_project/Assets/Catenary/Scenery/scenery_FF.json':
+            return release['owc_review3']['previous_layouts_sha256']['scenery_FF.json']
+        return sha(ROOT/name)
     changed = [name for name, digest in imported.items() if not (ROOT/name).is_file()
-               or (prefix_digest(ROOT/name, 2) if name == arm_catalog else sha(ROOT/name)) != digest]
+               or imported_digest(name) != digest]
     check(not changed, 'Station layouts and imported gantry assets and catalog prefixes match the pinned upstream', changed)
     gantry_catalog = (cat/'gantries.csv').relative_to(ROOT).as_posix()
     revisions.update([arm_catalog, gantry_catalog])
@@ -300,7 +309,8 @@ def run(upstream=None):
             spawn=(out/'car_spawn_handler.cs').read_text()
             check('CatenaryApi.SimulationStep += simulate_all_units' in spawn and 'CatenaryApi.SimulationStep -= simulate_all_units' in spawn,'Optional bridge subscribes/unsubscribes single core tick')
             binfo=load(out/'info.json')
-            check(binfo['Id']=='Catenary-DC' and binfo['Requirements']==['DerailValleyCatenaryDC-'+info['Version']],'Optional controller preserves the CCL pack dependency ID')
+            check(binfo['Id']=='Catenary-DC' and binfo['Requirements']==['DerailValleyCatenaryDC-'+mod.MIN_CORE_VERSION]
+                  and tuple(map(int, info['Version'].split('.'))) >= tuple(map(int, mod.MIN_CORE_VERSION.split('.'))),'Optional controller preserves the CCL pack dependency ID')
             check(all(literal_balance(p.read_text(encoding='utf-8-sig')) for p in out.rglob('*.cs')),'Prepared adapter lexical sanity (NOT compilation)')
             unchanged=all(sha(upstream/k)==v for k,v in report['verified_files'].items())
             check(unchanged,'Adapter preparation did not modify original source',len(report['verified_files']))

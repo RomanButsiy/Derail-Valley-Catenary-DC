@@ -14,7 +14,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-from prepare_legacy_bridge import BRIDGE_VERSION, BUILD_FIX_REVISION, DEFAULT_REVISION, UPSTREAM_REVISIONS
+from prepare_legacy_bridge import BRIDGE_VERSION, MIN_CORE_VERSION, BUILD_FIX_REVISION, DEFAULT_REVISION, UPSTREAM_REVISIONS
 
 UPSTREAM = UPSTREAM_REVISIONS[DEFAULT_REVISION]
 REVISION = BUILD_FIX_REVISION
@@ -64,7 +64,9 @@ def validate(core, bridge):
     require(re.fullmatch(r'\d+\.\d+\.\d+', ci['Version']) is not None, 'Invalid core version.')
     require(ci['Version'] == cb['version'] and bi['Version'] == bb['version'] == prep['bridge_version'] == BRIDGE_VERSION, 'Component versions differ.')
     require(ci['Version'] == load(ROOT/'info.json')['Version'], 'Release version differs from this checkout.')
-    require(bi['Requirements'] == ['DerailValleyCatenaryDC-' + ci['Version']], 'Unexpected bridge core dependency.')
+    require(bi['Requirements'] == ['DerailValleyCatenaryDC-' + MIN_CORE_VERSION]
+            and tuple(map(int, ci['Version'].split('.'))) >= tuple(map(int, MIN_CORE_VERSION.split('.'))),
+            'Unexpected bridge core dependency.')
     require(bb['upstream_commit'] == prep['upstream_commit'] == UPSTREAM, f'Expected the {DEFAULT_REVISION} bridge.')
     profile = load(ROOT/'compat/Legacy2WE3/upstreams'/(DEFAULT_REVISION + '.json'))
     require(bb.get('release_model_versions') == prep.get('release_model_versions') == profile['release_model_versions'],
@@ -94,12 +96,13 @@ def make_zip(source, files, target, mod_folder):
     with zipfile.ZipFile(target, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name in sorted(files):
             entry = zipfile.ZipInfo(mod_folder + '/' + name, date_time=(1980, 1, 1, 0, 0, 0))
+            entry.create_system = 3
             entry.compress_type = zipfile.ZIP_DEFLATED
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, (source/name).read_bytes())
 
 
-def package(core, bridge, output):
+def package(core, bridge, output, *, bridge_archive=None):
     core, bridge, output = Path(core).resolve(), Path(bridge).resolve(), Path(output).resolve()
     for source in (core, bridge):
         require(output != source and source not in output.parents and output not in source.parents,
@@ -112,12 +115,33 @@ def package(core, bridge, output):
                                 (bridge, BRIDGE_FILES, 'Derail-Valley-Catenary-DC-2WE3-Bridge')]:
         component_version = load(source/'info.json')['Version']
         archive = output / (name + '-' + component_version + '.zip')
-        make_zip(source, files, archive, name)
+        if source == bridge and bridge_archive is not None:
+            # Keep the approved ZIP intact even if the local zlib version differs.
+            with zipfile.ZipFile(bridge_archive) as original:
+                require(sorted(original.namelist()) == sorted(name+'/'+n for n in files)
+                        and all(original.read(name+'/'+n) == (source/n).read_bytes() for n in files),
+                        'Original bridge archive does not match the verified bridge.')
+            archive.write_bytes(Path(bridge_archive).read_bytes())
+        else:
+            make_zip(source, files, archive, name)
         components.append(dict(file=archive.name, version=component_version, sha256=sha(archive),
                                contents={n:sha(source/n) for n in sorted(files)}))
     (output/'INSTALL_UK.md').write_bytes((ROOT/'docs/INSTALL_RELEASE_UK.md').read_bytes())
     (output/MANUAL).write_bytes((bridge/MANUAL).read_bytes())
-    (output/'RELEASE_NOTES.md').write_bytes((ROOT/'docs/RELEASE_0.3.1.md').read_bytes())
+    (output/'RELEASE_NOTES.md').write_bytes((ROOT/'docs'/f'RELEASE_{version}.md').read_bytes())
+    # Keep the offline README usable with the shorter distribution filenames.
+    readme = (ROOT/'README.md').read_text(encoding='utf-8')
+    readme = readme.replace('docs/INSTALL_RELEASE_UK.md', 'INSTALL_UK.md').replace('docs/'+MANUAL, MANUAL)
+    (output/'docs').mkdir()
+    for name in ('README.md', 'CHANGELOG.md'):
+        text = readme if name == 'README.md' else (ROOT/name).read_text(encoding='utf-8')
+        (output/name).write_bytes(text.replace(f'docs/RELEASE_{version}.md', 'RELEASE_NOTES.md').encode('utf-8'))
+    for name in ('LICENSE_CC0.txt', 'LICENSE_MIT.txt', 'NOTICE.md'):
+        (output/name).write_bytes((ROOT/name).read_bytes())
+    for pattern in ('RELEASE_*.md', f'Catenary-DC-Network-Map-{version}-EN.*'):
+        for path in sorted((ROOT/'docs').glob(pattern)):
+            if path.name != f'RELEASE_{version}.md' and not path.name.startswith('RELEASE_NOTES_'):
+                (output/'docs'/path.name).write_bytes(path.read_bytes())
     commit, dirty = None, None
     try:
         commit = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], stderr=subprocess.DEVNULL, text=True).strip()
@@ -126,12 +150,14 @@ def package(core, bridge, output):
         pass
     report = dict(version=version, bridge_version=BRIDGE_VERSION, ccl_ocs_version='1.2.1', manual_sha256=sha(output/MANUAL), upstream_commit=UPSTREAM, packaging_checkout_commit=commit,
                   packaging_checkout_dirty=dirty, core_sha256=cb['core_sha256'],
+                  bridge_min_core_version=MIN_CORE_VERSION,
+                  core_binary_version=cb.get('reused_core_version', version),
                   controller_sha256=bb['controller_sha256'], scenery_revision=cb['scenery_revision'],
                   components=components, ccl_and_vehicle_models_included=False,
                   runtime_tested_by_packager=False, published=False)
     (output/'release.json').write_text(json.dumps(report, indent=2)+'\n')
-    files = sorted(p for p in output.iterdir() if p.is_file())
-    (output/'SHA256SUMS.txt').write_text(''.join(sha(p)+'  '+p.name+'\n' for p in files))
+    files = sorted(p for p in output.rglob('*') if p.is_file())
+    (output/'SHA256SUMS.txt').write_text(''.join(sha(p)+'  '+p.relative_to(output).as_posix()+'\n' for p in files))
     return report
 
 

@@ -1,5 +1,6 @@
 """Release packaging checks with temporary synthetic bytes, never real mod builds."""
 import json
+import re
 from pathlib import Path
 import shutil
 import tempfile
@@ -24,10 +25,11 @@ class ReleaseTests(unittest.TestCase):
                 shutil.copy2(release.ROOT/name, folder/name)
         shutil.copy2(release.ROOT/'config/network.json', self.core/'network.json')
         shutil.copy2(release.ROOT/'docs'/release.MANUAL, self.bridge/release.MANUAL)
-        self.write(self.core/'info.json', dict(Id='DerailValleyCatenaryDC', AssemblyName='CatenaryDC.dll', Version='0.3.1'))
+        version = release.load(release.ROOT/'info.json')['Version']
+        self.write(self.core/'info.json', dict(Id='DerailValleyCatenaryDC', AssemblyName='CatenaryDC.dll', Version=version))
         self.write(self.bridge/'info.json', dict(Id='Catenary-DC', AssemblyName='electric_sim.dll', Version=release.BRIDGE_VERSION,
                                                 Requirements=['DerailValleyCatenaryDC-0.3.1']))
-        self.write(self.core/'build-info.json', dict(project='Derail-Valley-Catenary-DC', version='0.3.1', configuration='Release',
+        self.write(self.core/'build-info.json', dict(project='Derail-Valley-Catenary-DC', version=version, configuration='Release',
                    core_sha256=release.sha(self.core/'CatenaryDC.dll'), catenary_sha256=release.sha(self.core/'catenary'),
                    parts_sha256=release.sha(self.core/'catenary_parts'), scenery_revision=release.load(release.ROOT/'audit/network_6m.json')['revision']))
         self.write(self.bridge/'build-info.json', dict(project='Legacy2WE3 bridge', version=release.BRIDGE_VERSION, configuration='Release',
@@ -63,12 +65,31 @@ class ReleaseTests(unittest.TestCase):
                     import hashlib
                     self.assertEqual(hashlib.sha256(archive.read(folder+'/'+name)).hexdigest(), expected)
         sums = (self.output/'SHA256SUMS.txt').read_text().splitlines()
-        self.assertEqual(len(sums), 6)
+        self.assertEqual(len(sums), sum(p.is_file() for p in self.output.rglob('*')) - 1)
+        self.assertEqual(report['bridge_min_core_version'], '0.3.1')
+        self.assertEqual((self.output/'RELEASE_NOTES.md').read_bytes(),
+                         (release.ROOT/'docs'/f"RELEASE_{report['version']}.md").read_bytes())
+        for name in ('README.md', 'CHANGELOG.md'):
+            doc = (self.output/name).read_text(encoding='utf-8')
+            self.assertIn('RELEASE_NOTES.md', doc)
+            for link in re.findall(r'\]\(([^)]+)\)', doc):
+                if '://' not in link:
+                    self.assertTrue((self.output/link).is_file(), link)
         self.assertEqual(release.sha(self.output/release.MANUAL), release.sha(self.bridge/release.MANUAL))
         self.assertIn(release.BRIDGE_VERSION, report['components'][1]['file'])
         for line in sums:
             digest, name = line.split('  ', 1)
             self.assertEqual(release.sha(self.output/name), digest)
+
+    def test_preserve_approved_bridge(self):
+        original = self.package()['components'][1]
+        archive = self.output/original['file']
+        report = release.package(self.core, self.bridge, self.root/'reuse', bridge_archive=archive)
+        self.assertEqual(original, report['components'][1])
+        with zipfile.ZipFile(archive, 'a') as z:
+            z.writestr('extra', b'unexpected')
+        with self.assertRaisesRegex(ValueError, 'Original bridge archive'):
+            release.package(self.core, self.bridge, self.root/'bad', bridge_archive=archive)
 
     def test_archives_reproducible(self):
         first = self.package()

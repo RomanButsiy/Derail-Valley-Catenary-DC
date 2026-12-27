@@ -108,6 +108,7 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
                         'gf_visual13': 'GF Visual12', 'gf_visual14': 'GF Visual13',
                         'gf_visual15': 'GF Visual14', 'gf_visual16': 'GF Visual15', 'gf_visual17': 'GF Visual16'}
     releases = (
+        ('OWC Review3', 'owc_review3', 'pre_owc_review3.json.gz', None),
         ('MB Visual10', 'mb_visual10', 'pre_mb_visual10.json.gz', None),
         ('MB Visual9', 'mb_visual9', 'pre_mb_visual9.json.gz', None),
         ('MB Visual8', 'mb_visual8', 'pre_mb_visual8.json.gz', None),
@@ -137,7 +138,7 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
         for name, entry in release_sources.items():
             if (name not in historic_layouts or sha(historic_payloads[name]) != entry['sha256']
                     or len(historic_layouts[name]) != entry['objects']):
-                errors.append(f'{label} review payload differs: {name}' if key in (*mb_bases, 'imw_refeed', 'cs_yards', 'gf_visual10', *gf_station_bases)
+                errors.append(f'{label} review payload differs: {name}' if key in ('owc_review3', *mb_bases, 'imw_refeed', 'cs_yards', 'gf_visual10', *gf_station_bases)
                               else f'Accepted {label} payload differs: {name}')
         if archive_path is not None:
             if not release or sha(Path(archive_path).read_bytes()) != release['accepted_archive_sha256']:
@@ -161,6 +162,11 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
                 prior = json.loads(gzip.decompress(data))
                 if set(prior) != set(release['replaced_assets']) or not set(prior) <= release_sources.keys():
                     raise ValueError('unexpected inventory')
+                if key == 'owc_review3':
+                    if set(prior) != set(release_sources) or 'scenery_OWC.json' not in prior:
+                        raise ValueError('unexpected OWC review inventory')
+                    if {n: sha(t.encode()) for n, t in prior.items()} != release['previous_layouts_sha256']:
+                        raise ValueError('v0.3.1 scenery bytes differ')
                 if key in mb_bases and key != 'mb_visual1':
                     expected = {'scenery_IME-FF[CME-IME].json'}
                     if set(prior) != expected or set(release_sources) != expected:
@@ -189,10 +195,11 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
                 for name, text in prior.items():
                     historic_payloads[name] = text.encode('utf-8')
                     historic_layouts[name] = json.loads(text)
-                if key in (*mb_bases, 'gf_visual10', *gf_station_bases) and (
+                if key in ('owc_review3', *mb_bases, 'gf_visual10', *gf_station_bases) and (
                         sum(map(len, historic_layouts.values())) != release['previous_objects']
                         or network_digest(historic_layouts) != release['previous_network_sha256']):
-                    predecessor = mb_bases.get(key, gf_station_bases.get(key, 'CS-HB Visual4'))
+                    predecessor = ('v0.3.1' if key == 'owc_review3' else
+                                   mb_bases.get(key, gf_station_bases.get(key, 'CS-HB Visual4')))
                     raise ValueError(f"{predecessor} network differs")
             except (OSError, EOFError, ValueError, TypeError, KeyError) as ex:
                 errors.append(f'Invalid pre-{label} snapshot: {ex}')
@@ -324,6 +331,7 @@ def verify(root=ROOT, accepted_zip=None, cp_accepted_zip=None, imw_mf_accepted_z
                 cw_archive_comparison=cw_accepted_zip is not None,
                 frc_sources_verified=len(info.get('frc', {}).get('sources', {})),
                 frc_archive_comparison=frc_accepted_zip is not None,
+                owc_review3_sources_verified=len(info.get('owc_review3', {}).get('sources', {})),
                 mb_visual10_sources_verified=len(info.get('mb_visual10', {}).get('sources', {})),
                 mb_visual9_sources_verified=len(info.get('mb_visual9', {}).get('sources', {})),
                 mb_visual8_sources_verified=len(info.get('mb_visual8', {}).get('sources', {})),

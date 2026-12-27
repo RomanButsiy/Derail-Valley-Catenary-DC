@@ -1,13 +1,48 @@
 # Changelog
 
+## 0.3.2 · Vehicle Bridge 100.3.1 unchanged
+
+### City West to Oil Well Central
+
+- Electrified the direct CW–OWC leg of the wye, completing the connection to the existing Farm approach. Retained the CW–SM route and left the third leg unwired. The double contact wire overlaps the single wire on the straight before the turnout, with separate anchor sets.
+- Added continuous SM1500 overhead on OWC through track 2 between B1O and B3O. On platform track A1L, a physical gap leaves the water tower clear. Signs in both directions mark where to lower and raise the pantograph.
+- At the west turnout, routed the through wire from the gantry to A1L and the anchored wire to yard B. Gave track 2 its own registration arms on the east portal and the next cantilever, then anchored it on the existing mast. Adjusted the neighbouring B1O, B3O and B5 fittings.
+- Moved two anchor assemblies to the opposite side of the track. The west assembly also moved 5 m towards CW and the one by the east cabinet moved 8 m towards OWC. Removed three bare masts by the fuel pumps. Station lighting and portals stayed in place.
+
+### Iron Mine West, Food Factory and Goods Factory
+
+- Restored IMW–FF using [Knsgf’s network](https://github.com/Knsgf/Derail_Valley_electric_concept/tree/6bd2a779fade926a93713de59e1498b572fbb5e6), including passenger track B8L and shorter tunnel spans. Corrected span lengths on gradients. The direct IMW–CP branch remains unwired.
+- Moved the two IMW entry anchors and stays 1 m to the right to clear the signal. Replaced the two closely spaced east portals with a single gantry and independent wire supports.
+- Retired FF1500. GF1500 now supplies Food Factory, the line towards Oil Refinery and the approach to neutral section **O** on IMW–FF. IMW1500 supplies the other side of O. The physical water gap near FF remains separate.
+
+### Harbor approaches and neutral sections
+
+- Removed neutral section **J**, its six signs and four remaining anchor assemblies. Replaced the overlaps with continuous overhead and moved nine masts to the side opposite the platform.
+- Extended HB1500 through former J up to **I** towards CME/IME and up to the physical wire gap before GF station. The mine feed beyond I, GF1100 in the yard and GF1500 towards Steel Mill remain in service.
+- Corrected the wire position on the curve before the GF junction and moved two separate HB–GF terminations to the next supports. Both wires at the HB–CS / HB–SM river junction now have individual arms on a shared mast.
+- Centred the neutral-section signs on SM–CMS and HB–CMS. Moved the opposing sign pair on the City South approach towards Harbor to the next mast.
+
+### Wire supports
+
+- Fitted shorter cantilevers at 178 intercity supports and moved 12 supports across the track. Reversed six arms on the restored IMW–FF line. Adjusted anchor clearances near GF and the HB–CMS changeover.
+- Checked the direction of 1,962 cantilevers in 24 layouts against both adjacent spans. Corrected 40 registration arms, particularly at overlaps, neutral sections and the City South approach.
+- Added a second registration arm at two overlaps on the Steel Mill loop. Reduced the portals from eight to four on the short bridge from Farm into Forest Central yard B and adjusted two of the remaining positions on the curve.
+
+### Release files
+
+- Updated 33 of 57 layouts. The network grew from 19,088 to 20,056 objects and from 6,736 to 7,063 conductor spans. There are now 15 substations. Side-rail geometry is unchanged.
+- Added an [English map](docs/Catenary-DC-Network-Map-0.3.2-EN.pdf) with all 13 active neutral sections and an OWC inset. O identifies the restored IMW–FF separation. C and J remain unused.
+- Retained the tested core DLL, equipment models and Vehicle Bridge 100.3.1. The bridge still accepts core 0.3.1 or later. Packaging now selects release notes by core version and checks that minimum separately from the installed version. Fresh source builds read the startup version from UMM.
+
+[Release notes and downloads](docs/RELEASE_0.3.2.md)
+
 ## 0.3.1 · Bridge 100.3.1
 
 - Packaged the accepted MB Visual10 network and updated the optional bridge to Knsgf’s public 2.9.2 controller.
 - Added the two paid-power options for 2WE3 and the CCL-OCS 1.2.1 power bus. Each vehicle uses its own nominal voltage.
 - Added the Ukrainian 2WE3 operating manual and refreshed locomotive downloads. [Release details](docs/RELEASE_0.3.1.md)
 
-
-## Unreleased
+### Network included in 0.3.1
 
 - Complete the GF passenger yard and D2–D7 with GF1100 trolley. Pair masts between adjacent D tracks and keep D1S clear. Extend the GF1500 approach to the opposite crane road and provide GF1100 side pickup under the crane.
 - Mount the GF1100 and GF1500 terminals on the same west approach mast with one guy. Align the D4 wire between its clamps at the warning sign and preserve the low profile over the road crossing.

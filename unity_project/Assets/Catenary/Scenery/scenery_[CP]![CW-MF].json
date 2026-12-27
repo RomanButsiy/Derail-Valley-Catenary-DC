@@ -359,7 +359,7 @@
   },
   {
     "$type": "electric_sim.catenary.overhead_equipment+cantilever, electric_sim",
-    "cantilever_type": "Inner",
+    "cantilever_type": "OutwardsInner",
     "steady_arm_type": "cantilever",
     "dual_wire": false,
     "wire_attached": true,
@@ -369,8 +369,8 @@
       "z": 0.0,
       "w": 0.5526632962903644
     },
-    "x": 1839400,
-    "z": 9462254,
+    "x": 1839396,
+    "z": 9462252,
     "y": 144.51414250995828
   },
   {

@@ -1,63 +1,56 @@
 # Derail Valley Catenary DC
 
-A DC electrification mod for **Derail Valley**, based on Knsgf’s original work.
-It adds overhead wires and powered side rails for compatible electric locomotives.
+Catenary DC adds overhead wires, powered side rails and neutral sections to the standard **Derail Valley** map. The core provides the network. The optional Vehicle Bridge connects the 2WE3 and WE-4U (EU07) to it.
 
-The expanded network includes **HB–CS–CMS–SM**, **HB–GF towards the mines**, and
-**GF station with its connections towards SM and FF**, **CP approaches**, and
-**IMW–MF**, including MF passenger, industrial and military I/O tracks. City West includes the passenger yard, yard C and the
-A2/A3 service tracks, with neutral sections towards CP and SM. The FRC route
-connects the Farm, the CP triangle and OR. At FRC, B1L has a signed wire gap
-at the water tower, and the third through track has continuous 1500 V overhead.
+[Downloads](https://github.com/RomanButsiy/Derail-Valley-Catenary-DC/releases) · [0.3.2 release notes](docs/RELEASE_0.3.2.md) · [Changelog](CHANGELOG.md) · [Встановлення українською](docs/INSTALL_RELEASE_UK.md)
 
-At Goods Factory, passenger tracks C1–C3 and receiving tracks D2–D7 use GF1100 trolley. Both outer loading roads under the portal crane have GF1100 side rails. The GF1500 overhead reaches the western approach to the outer loading road. D1S stays unwired.
+## New in 0.3.2
 
-At City South, both passenger platform tracks and yard tracks B1 and B2 have
-continuous 1500 V overhead through both throats. A1, A2 and B2 use double
-contact wire. B1 and the passenger crossover use single contact wire. At the
-footbridge the insulators support the messenger above each pair of contact wires.
-The three underdeck hangers on A1, A2 and Harbor F1 use the same mounting
-depth relative to their walkways. Their six unused horizontal insulators and
-two side plates are omitted.
+**Upgrading from 0.3.1 or an OWC test build?** Replace the core only. Keep Vehicle Bridge **100.3.1** if installed. Move old scenery overrides outside the mod before starting the game.
 
-At Harbor, passenger tracks F1–F3 use 750 V trolley. The military approach triangle,
-yard tracks B4–B8 and the outer loop use the HB1500 supply. B1–B3 are unwired.
+| Route | What to expect |
+| --- | --- |
+| **City West → Oil Well Central** | Take the direct leg of the wye. The route to Steel Mill stays live and the third leg stays unwired. At OWC, use **track 2** for continuous overhead. On **A1L** at platform 1, lower the pantograph at the sign before the water tower. Raise it at the next sign beyond the gap. |
+| **Iron Mine West → Food Factory** | Overhead returns through the tunnel and serves IMW passenger track B8L. Neutral section **O** separates the Iron Mine West and Goods Factory feeds. Goods Factory now supplies the former Food Factory district. Watch for the separate wire gap near FF. |
+| **Harbor → Goods Factory** | The line stays live through former neutral section **J**. Harbor supplies the mine route up to neutral **I** and the GF station approach up to the signed wire gap before the 1,100 V yard. |
 
-At Military Base, tracks B2–B5 use 1500 V single contact wire. The overhead
-ends at the center of the bunker entrance.
+## Network map
 
-[**Download from Releases**](https://github.com/RomanButsiy/Derail-Valley-Catenary-DC/releases)
+[Open the full-size PNG](docs/Catenary-DC-Network-Map-0.3.2-EN.png) · [Download the vector PDF](docs/Catenary-DC-Network-Map-0.3.2-EN.pdf)
+
+[![Standard network with DC voltages, 13 neutral sections and an Oil Well Central track diagram](docs/Catenary-DC-Network-Map-0.3.2-EN.png)](docs/Catenary-DC-Network-Map-0.3.2-EN.pdf)
+
+The letters mark **neutral sections** where the wire continues without power. The original lettering is preserved, so C and J are unused. At a **physical gap**, the wire ends. Follow the trackside signs in both directions. The overview simplifies short gaps and individual sidings.
 
 ## Installation
 
-Use Unity Mod Manager 0.27.3 or later. Close the game and move the original
-`Catenary-DC` folder and any previous copy of the vehicle bridge outside `Mods`.
-Install **Derail-Valley-Catenary-DC-0.3.1.zip** from the release assets.
-The core alone provides the network.
+1. Close the game. Back up your settings and move previous copies of `Derail-Valley-Catenary-DC` outside `Mods`. Old `Scenery/scenery_*.json` files override the bundled layouts. Remove Knsgf’s original `Catenary-DC` and any older bridge from `Mods` to avoid a duplicate mod ID.
+2. Install **`Derail-Valley-Catenary-DC-0.3.2.zip`** with [Unity Mod Manager](https://www.nexusmods.com/site/mods/21) 0.27.3 or later. Check that **Derail Valley Catenary DC** shows **0.3.2** in UMM.
+3. For either locomotive below, install **`Derail-Valley-Catenary-DC-2WE3-Bridge-100.3.1.zip`** once. Add Language Helper, Custom Car Loader and the chosen model. The [release notes](docs/RELEASE_0.3.2.md) list the individual downloads.
 
-## Electric locomotives
+### Electric locomotives
 
-Install **Derail-Valley-Catenary-DC-2WE3-Bridge-100.3.1.zip** from the same
-release for either locomotive. Both use Custom Car Loader and its prerequisites.
+- **2WE3** · Choose [Knsgf’s sandbox 2.3.11 or licensed career 2.4.2 model](https://github.com/Knsgf/Derail_Valley_electric_concept/releases/tag/v2.9.1). The career version also needs DV Custom Licenses. Download only the model from Knsgf. [Керівництво 2WE3 українською](docs/2WE3-Manual-UK.pdf)
+- **WE-4U (EU07)** · Install both `EU07` and `EU07Electrics` from [Comrad501’s releases](https://github.com/Comrad501/Dv-WE-4U/releases), plus DV Custom Licenses and [CCL-OCS 1.2.1](https://github.com/Knsgf/CCL-OCS/releases/download/v1.2.0/CatenaryForCCL.zip). Use 0.2.3 for regular play or 0.3.2 for VR testing.
 
-- **2WE3** uses Knsgf’s sandbox 2.3.11 or licensed 2.4.2 model. [2WE3 downloads](https://github.com/Knsgf/Derail_Valley_electric_concept/releases/tag/v2.9.1)
-- **WE-4U (EU07)** uses both model folders and CCL-OCS 1.2.1. Choose 0.2.3 for regular play or 0.3.2 for VR testing. [WE-4U releases](https://github.com/Comrad501/Dv-WE-4U/releases) · [CCL-OCS player package](https://github.com/Knsgf/CCL-OCS/releases/download/v1.2.0/CatenaryForCCL.zip)
+In **Ctrl+F10**, the bridge offers **Omnipresent electricity** for power anywhere and **Supply voltage override** for nominal voltage while a collector touches a conductor. Both default to off. Electricity metering and career charges continue with either option enabled.
 
-The bridge exposes **Omnipresent electricity** and **Supply voltage override** in Ctrl+F10. The first supplies power away from wires. The second requires physical contact and supplies the vehicle’s nominal voltage. Both preserve electricity charges.
+## Other routes and yards
 
-[Release notes and dependencies](docs/RELEASE_0.3.1.md) · [Встановлення українською](docs/INSTALL_RELEASE_UK.md) · [Керівництво 2WE3 українською](docs/2WE3-Manual-UK.pdf)
+| Location | Electrification |
+| --- | --- |
+| City West (CW) | Passenger yard, yard C and service tracks A2/A3. Neutral sections D and E separate the Coal Power Plant and Steel Mill approaches from CW. |
+| Forest Central (FRC) | Links Farm, the CP triangle and Oil Refinery. Track 3 has continuous 1,500 V overhead. B1L has a signed water-tower gap. |
+| Machine Factory (MF) | The IMW line serves the passenger, industrial and military yards. Passenger tracks use 750 V overhead. Yards B and C have 1,100 V side rails. |
+| Military Base (MB) | B2–B5 have single 1,500 V contact wire ending at the centre of the bunker entrance canopy. |
+| Goods Factory (GF) | C1–C3 and D2–D7 have 1,100 V trolley wire. Both outer loading roads have 1,100 V side rails under the crane. The western approach has 1,500 V overhead. D1S is unwired. |
+| Harbor (HB) | F1–F3 use 750 V trolley wire. F2 and F3 have a signed gap under the low footbridge. The military triangle, B4–B8 and the outer loop use 1,500 V. B1–B3 are unwired. |
+| City South (CS) | Both platforms and B1/B2 have continuous 1,500 V overhead between the two throats on the Harbor–City South–Coal Mine South–Steel Mill route. |
 
-## Compatibility
+## Compatibility and credits
 
-- Designed for the **standard Derail Valley map**.
-- **Double-Tracked Valley is not supported.**
-- Do not run the original author’s Catenary-DC alongside this mod and its bridge.
-- VR and multiplayer have not been tested.
+Use the standard track layout. **Double-Tracked Valley is unsupported.** VR and multiplayer remain untested for this network.
 
-## Credits
+[Knsgf](https://github.com/Knsgf/Derail_Valley_electric_concept) created the original electrification system, equipment and 2WE3. The restored IMW–FF line builds on [Knsgf’s original layout](https://github.com/Knsgf/Derail_Valley_electric_concept/tree/6bd2a779fade926a93713de59e1498b572fbb5e6). **RomanButsiy** maintains this fork and its network expansion.
 
-Original electrification system, models and 2WE3 implementation by
-[**Knsgf**](https://github.com/Knsgf/Derail_Valley_electric_concept).
-Network expansion and this fork maintained by **RomanButsiy**.
-
-See [NOTICE](NOTICE.md), [CC0](LICENSE_CC0.txt) and [MIT](LICENSE_MIT.txt).
+[Notice](NOTICE.md) · [CC0](LICENSE_CC0.txt) · [MIT](LICENSE_MIT.txt)

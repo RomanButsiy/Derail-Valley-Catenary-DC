@@ -20,7 +20,8 @@ BRIDGE_ID = 'Catenary-DC'
 BUILD_FIX_REVISION = 'legacy2we3-upstream.4'
 LEGACY_LANGUAGE_VERSION = '14.0'
 BRIDGE_VERSION = '100.3.1'
-CORE_VERSION = json.loads((ROOT/'info.json').read_bytes())['Version']
+# UMM interprets this as a minimum. The 100.3.1 controller also runs on the 0.3.2 network.
+MIN_CORE_VERSION = '0.3.1'
 DEFAULT_REVISION = 'cb40e49'
 UPSTREAM_REVISIONS = {
     'cb40e49': 'cb40e493f78e310e468b4339853fb9817e16b825',
@@ -237,7 +238,7 @@ def prepare(source: Path, output: Path, core_dll: Path, upstream_revision: str =
           'ManagerVersion':'0.27.3','AssemblyName':'electric_sim.dll','EntryMethod':'electric_sim.Main.Load',
           'Author':'Knsgf vehicle implementation; compatibility adaptation by RomanButsiy',
           'HomePage':'https://github.com/RomanButsiy/Derail-Valley-Catenary-DC/releases',
-          'Requirements':['DerailValleyCatenaryDC-' + CORE_VERSION]}
+          'Requirements':['DerailValleyCatenaryDC-' + MIN_CORE_VERSION]}
     (output/'info.json').write_text(json.dumps(info,indent=2)+'\n')
     pack_asset = source / 'unity_project/Assets/_CCL_CARS/WE6A/WE6_pack.asset'
     source_pack_version = re.search(r'^  Version: ([\d.]+)$', pack_asset.read_text(encoding='utf-8-sig'), re.M)[1]

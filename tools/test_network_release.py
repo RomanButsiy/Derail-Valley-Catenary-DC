@@ -306,7 +306,17 @@ class NetworkReleaseTests(unittest.TestCase):
         mb8 = previous('pre_mb_visual9.json.gz')
         mb9 = previous('pre_mb_visual10.json.gz')
         scene = json.loads((self.root / SCENERY / name).read_bytes())
-        self.assertEqual(scene[:-1], mb9[:-1])
+        # The only edits on this shared line are a remote pole and its shorter arm.
+        baseline = previous('pre_owc_review3.json.gz')
+        self.assertEqual(baseline[:-1], mb9[:-1])
+        self.assertEqual(len(scene), len(baseline))
+        self.assertEqual([i for i, pair in enumerate(zip(scene, baseline)) if pair[0] != pair[1]], [67, 215])
+        self.assertEqual(scene[67]['pole_type'], 'Ground')
+        self.assertEqual(scene[215]['cantilever_type'], 'MiddleInner')
+        self.assertAlmostEqual(math.dist(self.shaft(scene[67]), self.shaft(baseline[67])), .3, delta=.001)
+        self.assertLess(math.dist(self.shaft(scene[67]), self.shaft(scene[215])), .006)
+        for i in (67, 215):
+            self.assertAlmostEqual(scene[i]['y'], baseline[i]['y'], places=7)
         self.assertEqual(scene[739], mb8[739])
         block = scene[-1]
         self.assertEqual(block, dict(mb9[-1], y=mb8[-1]['y']))
@@ -539,7 +549,7 @@ class NetworkReleaseTests(unittest.TestCase):
         self.assertEqual(rows[478]['steady_arm_type'], 'yard_jaw')
         old_right = axis(prior[479])
         self.assertGreater(min(math.dist(axis(r), old_right) for r in rows if r.get('pole_type') == 'Ground'), 2)
-        for i, feed in ((114,'GF1500'), (479,'GF1100')):
+        for i, feed in ((114,'HB1500'), (479,'GF1100')):
             self.assertEqual(rows[i]['substation'], feed)
             self.assertTrue(rows[i]['wire_type'].startswith('end_anchor'))
             self.assertLess(math.dist(wire_endpoints(rows[i])[1], axis(rows[3])), .125)
@@ -608,7 +618,8 @@ class NetworkReleaseTests(unittest.TestCase):
         return rows[end - passenger['new_objects']:end]
 
     def pre_cw_bytes(self, target):
-        for snapshot in ('pre_cw_visual7.json.gz', 'pre_frc_visual2.json.gz', 'pre_imw_refeed.json.gz'):
+        for snapshot in ('pre_cw_visual7.json.gz', 'pre_frc_visual2.json.gz', 'pre_imw_refeed.json.gz',
+                         'pre_owc_review3.json.gz'):
             prior = json.loads(gzip.decompress((self.root / 'audit' / snapshot).read_bytes()))
             if target in prior:
                 return prior[target].encode()
@@ -1018,7 +1029,21 @@ class NetworkReleaseTests(unittest.TestCase):
             return row.get('substation') == 'NEUTRAL' or row.get('template_name', '').startswith('Signs/')
 
         expected = Counter(canonical(row) for row in previous if neutral_or_sign(row) and not inside_cp_section(row))
-        self.assertEqual(expected, Counter(canonical(row) for row in current if neutral_or_sign(row)))
+        before = json.loads(gzip.decompress((self.root / 'audit/pre_owc_review3.json.gz').read_bytes()))
+        self.assertEqual(expected, Counter(canonical(row) for row in json.loads(before[name]) if neutral_or_sign(row)))
+        # Shorter braces shifted two signed poles 300 mm and reversed the mounting side.
+        moved = {(6405707, 7005791): (6405655, 7005496), (6211877, 6989930): (6212001, 6989657)}
+        signs = [r for r in json.loads(before[name]) if neutral_or_sign(r)]
+        for row in signs:
+            pos = row['x'], row['z']
+            if pos not in moved or 'template_name' not in row:
+                continue
+            row['x'], row['z'] = moved[pos]
+            rot = row['orientation']
+            rot['y'], rot['w'] = rot['w'], -rot['y']
+            key = row['template_name']
+            row['template_name'] = key.removesuffix('OtherSide') if key.endswith('OtherSide') else key + 'OtherSide'
+        self.assertEqual(Counter(map(canonical, signs)), Counter(canonical(r) for r in current if neutral_or_sign(r)))
         self.assertEqual({row['substation'] for row in current if inside_cp_section(row) and 'substation' in row},
                          {'IMW1500'})
         for file in (self.root / SCENERY).glob('scenery_*.json'):
@@ -1040,7 +1065,7 @@ class NetworkReleaseTests(unittest.TestCase):
     def test_cw_superseded_assets_use_current_payloads(self):
         name = 'scenery_SM-CMS[SM].json'
         (self.root / SCENERY / name).write_bytes(self.pre_cw_bytes(name))
-        self.assertIn('Accepted CW payload differs: ' + name, verify(self.root)['errors'])
+        self.assertIn('OWC Review3 review payload differs: ' + name, verify(self.root)['errors'])
 
     def edit_layout(self, change, name='scenery_GF.json'):
         path = self.root / SCENERY / name
@@ -1048,17 +1073,208 @@ class NetworkReleaseTests(unittest.TestCase):
         change(rows)
         path.write_text(json.dumps(rows))
 
+    def layout(self, scene):
+        return json.loads((self.root / SCENERY / f'scenery_{scene}.json').read_bytes())
+
+    def test_owc_predecessor_restores_031(self):
+        manifest = self.root / 'audit/network_6m.json'
+        info = json.loads(manifest.read_bytes())
+        snapshot = self.root / 'audit/pre_owc_review3.json.gz'
+        previous = json.loads(gzip.decompress(snapshot.read_bytes()))
+        name = 'scenery_FF.json'
+        imported = info['imw_refeed']['upstream_files_sha256'][(SCENERY / name).as_posix()]
+        self.assertEqual(sha(previous[name].encode()), imported)
+        previous[name] += ' '
+        raw = gzip.compress(json.dumps(previous).encode(), mtime=0)
+        snapshot.write_bytes(raw)
+        info['owc_review3']['predecessor_sha256'] = sha(raw)
+        manifest.write_text(json.dumps(info))
+        self.assertIn('Invalid pre-OWC Review3 snapshot: v0.3.1 scenery bytes differ',
+                      verify(self.root)['errors'])
+
+    def test_harbor_feed_stops_at_i_and_gf_gap(self):
+        def feed(name):
+            return Counter(r['substation'] for r in self.layout(name) if 'substation' in r)
+        self.assertEqual(feed('[HB]![GF]'), {'HB1500': 8})
+        self.assertFalse(any('Neutral' in r.get('template_name', '') for r in self.layout('[HB]![GF]')))
+        self.assertEqual(feed('GF-HB[GF]'), {'HB1500': 322})
+        self.assertEqual(feed('[GF]![CME-IME]'), {'NEUTRAL': 14})
+        self.assertEqual(feed('GF'), {'HB1500': 1, 'GF1500': 5, 'GF1100': 283})
+        self.assertEqual(feed('GF-SM[GF]'), {'GF1500': 102})
+
+    def test_ff_and_imw_supply_boundary(self):
+        for name in ('FF', 'FF-OR[FF]', 'FF-IMW[FF]'):
+            self.assertEqual({r['substation'] for r in self.layout(name) if 'substation' in r}, {'GF1500'})
+        self.assertFalse(any(r.get('map_location') == 'FF1500' for r in self.layout('FF')))
+        for name, feed in [('IMW-FF[IMW]', 'IMW1500'), ('[FF]![IMW]', 'NEUTRAL')]:
+            self.assertEqual({r['substation'] for r in self.layout(name) if 'substation' in r}, {feed})
+
+    def test_owc_water_gap_and_through_track(self):
+        rows = self.layout('OWC')
+        tower = (4715.32, 6292.19)
+        ends = []
+        for r in rows:
+            if 'wire_type' not in r:
+                continue
+            a, b = wire_endpoints(r)
+            # Distance from the fill point to the finite wire, including dead anchor tails.
+            v = tuple(y-x for x, y in zip(a, b))
+            t = sum((x-y)*z for x, y, z in zip(tower, a, v)) / r['length']**2
+            q = tuple(x + max(0, min(1, t))*y for x, y in zip(a, v))
+            self.assertGreater(math.dist(tower, q), 6.5)
+            if r['wire_type'] == 'end_anchor_single' and math.dist(tower, b) < 10:
+                ends.append(b)
+        self.assertEqual(len(ends), 2)
+        self.assertAlmostEqual(math.dist(*ends), 13.4, delta=.3)
+        for i in (31, 32, 33, 34, 35):
+            pole = rows[i]
+            self.assertTrue(pole['cantilever_on_near_side'] and pole['cantilever_on_far_side'])
+            self.assertTrue(any(r.get('steady_arm_type') in ('gantry', 'truss_gantry')
+                                and math.dist((r['x'], r['z']), (pole['x'], pole['z'])) < 7
+                                for r in rows))
+
+    def test_cw_wye_and_transition(self):
+        rows = self.layout('CW-SM[SM]')
+        self.assertFalse(any(r.get('template_name') == 'PoleAnchor' and r['x'] == 3377024 for r in rows))
+        tails = [r for r in rows if 3550000 < r['x'] < 3570000
+                 and r.get('wire_type', '').startswith('end_anchor') and r['z'] > 5700000]
+        self.assertEqual({r['wire_type'] for r in tails}, {'end_anchor_single', 'end_anchor_dual'})
+        self.assertEqual({r['substation'] for r in tails}, {'SM1500'})
+        self.assertEqual(sum(r.get('template_name') == 'PoleAnchor' and 3500000 < r['x'] < 3610000
+                             and r['z'] > 5700000 for r in rows), 2)
+
+    def test_short_registrations_on_intercity_routes(self):
+        # Preserve the three yard locations at FRC and the three unaffected original SM masts.
+        routes = ('CMS-SM[CMS]', 'CMS', 'CP-CW[IMW]', 'CS-CMS', 'CS-HB[CMS]', 'CW-SM[SM]',
+                  'FRC-CP-OR', 'GF-HB[GF]', 'GF-SM[GF]', 'HB-CS[HB]', 'HB-GF[HB]', 'HB-SM[HB]',
+                  'IME-GF[CME-IME]', 'IMW-MF[IMW]', 'SM-CMS[SM]', 'SM-HB[SM]', '[CMS]![SM]',
+                  '[GF]![CME-IME]', '[HB]![CMS]', '[HB]![SM]', 'IMW-FF[IMW]', '[FF]![IMW]', 'FF-IMW[FF]')
+        remaining = [(row['x'], row['z']) for name in routes for row in self.layout(name)
+                     if row.get('steady_arm_type') == 'cantilever' and row.get('cantilever_type') == 'InwardsOuter']
+        self.assertCountEqual(remaining, [
+            (5724410, 8697882), (5699478, 8647145), (5868441, 8893829),
+            (10910058, 3570889), (10891493, 3595396), (8926617, 5205078),
+            (9325246, 5255632),
+        ])
+
+    @staticmethod
+    def shaft(row):
+        fx, fz = forward_xz(row)
+        return row['x']/1000 + 2.2*fz, row['z']/1000 - 2.2*fx
+
+    def test_neutral_boards_follow_masts(self):
+        west = self.layout('[CMS]![SM]')
+        east = self.layout('[HB]![CMS]')
+        for a, b, pole in [(west[22], west[24], self.layout('SM-CMS[SM]')[2]),
+                           (east[28], east[24], self.layout('HB-CS[HB]')[267]),
+                           (east[25], east[27], east[14])]:
+            self.assertEqual([r['template_name'] for r in (a, b)],
+                             ['Signs/NeutralEndOtherSide', 'Signs/NeutralBeginOtherSide'])
+            for board in (a, b):
+                self.assertLess(math.dist(self.shaft(board), self.shaft(pole)), .001)
+            self.assertLess(sum(x*y for x, y in zip(forward_xz(a), forward_xz(b))), -.999)
+        self.assertFalse(east[14]['anchored'])
+        old = self.layout('CS-HB[CMS]')[2]
+        self.assertAlmostEqual(math.dist(self.shaft(old), self.shaft(east[14])), 16.4, delta=.1)
+
+    def test_river_turnout_one_mast_two_registrations(self):
+        cs, sm = self.layout('HB-CS[HB]'), self.layout('HB-SM[HB]')
+        local = [r for r in cs + sm + self.layout('SM-HB[SM]')
+                 if math.dist((r['x']/1000, r['z']/1000), (11569.24, 3062.20)) < 3]
+        poles = [r for r in local if r.get('pole_type') == 'Ground']
+        self.assertEqual(len(poles), 1)
+        self.assertLess(math.dist(self.shaft(poles[0]), (11570.266, 3064.141)), .001)
+        self.assertCountEqual([r['steady_arm_type'] for r in local if 'steady_arm_type' in r],
+                              ['yard_jaw', 'cantilever'])
+        self.assertEqual(cs[357]['steady_arm_type'], 'yard_jaw')
+        joint = wire_endpoints(cs[384])[0]
+        self.assertLess(math.dist(wire_endpoints(cs[373])[1], joint), .001)
+        self.assertLess(math.dist(joint, (cs[357]['x']/1000, cs[357]['z']/1000)), .006)
+        self.assertAlmostEqual(math.dist(joint, wire_endpoints(sm[80])[0]), .85, delta=.002)
+
+    def test_hb_gf_runoffs_on_full_masts_and_no_j_hardware(self):
+        gf = self.layout('GF-HB[GF]')
+        for line, old, new in [(953, 719, 717), (579, 279, 282)]:
+            self.assertFalse(gf[old]['anchored'])
+            self.assertTrue(gf[new]['anchored'])
+            self.assertEqual(gf[new+1]['steady_arm_type'], 'cantilever')
+            self.assertEqual(gf[line+1]['template_name'], 'PoleAnchor')
+            post = self.shaft(gf[new])
+            self.assertLess(math.dist(post, self.shaft(gf[line+1])), .001)
+            self.assertAlmostEqual(math.dist(post, wire_endpoints(gf[line])[1]), .073, delta=.001)
+        platform = [r for r in gf + self.layout('[HB]![GF]') + self.layout('HB-GF[HB]')
+                    if 11653000 < r['x'] < 11802000 and 7255000 < r['z'] < 7446000]
+        self.assertFalse(any(r.get('template_name') == 'PoleAnchor' or r.get('anchored')
+                             or 'anchor' in r.get('wire_type', '') for r in platform))
+        self.assertEqual(sum(r.get('pole_type') == 'Ground' for r in platform), 9)
+
+    def test_imw_throats_and_owc_turnout_connections(self):
+        yard, east = self.layout('IMW'), self.layout('IMW-FF[IMW]')
+        self.assertEqual([r['tracks'] for r in yard + east if 'tracks' in r and
+                          math.dist((r['x']/1000, r['z']/1000), (2271, 13171)) < 6], [3])
+        for arm, support in ((yard[50], yard[28]), (east[173], east[2])):
+            self.assertEqual(arm['steady_arm_type'], 'gantry')
+            self.assertEqual(support['pole_type'], 'Bracket')
+        for pole, start in [(yard[51], (1896.625, 13604.986)), (yard[70], (1896.264, 13604.640))]:
+            fx, fz = forward_xz(pole)
+            self.assertLess(math.dist((pole['x']/1000, pole['z']/1000),
+                                      (start[0]+fz, start[1]-fx)), .001)
+        owc, cw = self.layout('OWC'), self.layout('CW-SM[SM]')
+        self.assertFalse(cw[704]['anchored'])
+        for line, post in [(owc[253], cw[706]), (owc[273], owc[36])]:
+            self.assertTrue(post['anchored'])
+            self.assertAlmostEqual(math.dist(wire_endpoints(line)[1], self.shaft(post)), .073, delta=.003)
+        # Registration on the relocated western mast is 0.3 m towards the post.
+        fx, fz = forward_xz(cw[707])
+        self.assertEqual(cw[707]['cantilever_type'], 'Inner')
+        grip = (cw[707]['x']/1000 + .3*fz, cw[707]['z']/1000 - .3*fx)
+        for joint in (wire_endpoints(owc[172])[0], wire_endpoints(cw[740])[1]):
+            self.assertLess(math.dist(joint, grip), .001)
+        for left, right, arm, kind in [(188, 272, 270, 'gantry_shared_jaw'), (272, 273, 271, 'yard_jaw')]:
+            end = wire_endpoints(owc[left])[1]
+            self.assertLess(math.dist(end, wire_endpoints(owc[right])[0]), .001)
+            self.assertEqual(owc[arm]['steady_arm_type'], kind)
+            self.assertLess(math.dist(end, (owc[arm]['x']/1000, owc[arm]['z']/1000)), .002)
+
+    def test_owc_relocated_anchor_sets_and_fuel_stop(self):
+        owc, cw = self.layout('OWC'), self.layout('CW-SM[SM]')
+        masts = [self.shaft(r) for r in owc + cw if r.get('pole_type') == 'Ground']
+        for bare in [(4808.034, 6270.541), (4768.259, 6265.761), (4728.299, 6261.665)]:
+            self.assertGreater(min(math.dist(p, bare) for p in masts), .5)
+        for mast, i, target in [(cw[706], 253, (4452.630, 6244.610)),
+                                (owc[261], 262, (5219.331, 6338.177))]:
+            line, stay = owc[i:i+2]
+            self.assertTrue(mast['anchored'])
+            self.assertEqual(line['wire_type'], 'end_anchor_single')
+            self.assertEqual(line['substation'], 'SM1500')
+            self.assertEqual(stay['template_name'], 'PoleAnchor')
+            self.assertLess(math.dist(self.shaft(mast), target), .002)
+            self.assertLess(math.dist(self.shaft(stay), self.shaft(mast)), .001)
+            self.assertLess(math.dist(forward_xz(stay), forward_xz(line)), 1e-6)
+            self.assertAlmostEqual(math.dist(wire_endpoints(line)[1], self.shaft(mast)), .073, delta=.002)
+
+    def test_ring_jaws_and_short_frc_bridge(self):
+        ring = self.layout('SM-HB[SM]')
+        for x, z in ((6727.878, 5284.891), (6762.465, 5264.481)):
+            nearby = [r for r in ring if math.hypot(r['x']/1000-x, r['z']/1000-z) < .8]
+            self.assertEqual(sum(r.get('steady_arm_type') == 'yard_jaw' for r in nearby), 1)
+            self.assertEqual(sum(r.get('steady_arm_type') == 'cantilever' for r in nearby), 1)
+        bridge = [r for r in self.layout('FRC-CP-OR') if r.get('pole_type') == 'Bridge'
+                  and 5613000 < r['x'] < 5625500 and 8440000 < r['z'] < 8530000]
+        self.assertEqual(len(bridge), 4)
+
+
     def test_accepted_network_passes(self):
         self.assertTrue(verify(self.root)['passed'])
 
     def test_changed_position_is_rejected(self):
         self.edit_layout(lambda rows: rows[1].update(y=rows[1]['y'] + .01))
-        self.assertIn('MB Visual1 review payload differs: scenery_GF.json', verify(self.root)['errors'])
+        self.assertIn('OWC Review3 review payload differs: scenery_GF.json', verify(self.root)['errors'])
 
     def test_changed_original_overlay_position_is_rejected(self):
         self.edit_layout(lambda rows: rows[1].update(y=rows[1]['y'] + .01), 'scenery_CMS.json')
         errors = verify(self.root)['errors']
-        self.assertIn('Accepted overlay reconstruction differs: scenery_cms.json', errors)
+        self.assertIn('OWC Review3 review payload differs: scenery_CMS.json', errors)
 
     def test_duplicate_object_is_rejected(self):
         self.edit_layout(lambda rows: rows.append(rows[-1].copy()))

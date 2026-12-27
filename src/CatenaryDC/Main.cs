@@ -40,7 +40,7 @@ public static class Main
             editor_settings.set_up(mod);
             harmony = new Harmony(mod.Info.Id);
             harmony.PatchAll(Assembly.GetExecutingAssembly());
-            release_log("Derail-Valley-Catenary-DC 0.3.0: catenary-only core. No locomotive controller is included.");
+            release_log("Derail-Valley-Catenary-DC " + mod.Info.Version + ": catenary-only core. No locomotive controller is included.");
             // This engine is session-bound; hot disabling can strand a raised pantograph.
             mod.OnToggle = (_, enabled) => enabled;
             return true;
