@@ -1,19 +1,22 @@
-# Derail-Valley-Catenary-DC — складання та перший тест
+# Derail Valley Catenary DC · Складання та перевірка
 
-## 0. Склад релізу 0.3.2
+## 0. Відтворення 0.3.3
 
-Прийнята версія OWC R3 містить 57 сцен, 20 056 об’єктів, 7 063 прольоти та 15 підстанцій. Дані мережі, моделі й DLL у розповсюджуваному пакеті збігаються з R3. У ядра версія UMM 0.3.2, у DLL версія файла 0.3.1.0. Збережено Bridge 100.3.1 з мінімальною версією ядра 0.3.1 та API 1.
+У релізі збережено геометрію 57 сцен і моделі з 0.3.2. Ядро зібрано з вихідних файлів SideRails R1 з версією UMM 0.3.3 і версією файла 0.3.3.0. Ідентичність збірки `CatenaryDC, Version=0.1.0.0` та API 1 залишилися сумісними з Bridge 100.3.1. [Перевірка перемикачів](SIDE_RAILS_UK.md)
 
-### Відтворення релізу з перевірених архівів
+### Збирання з готовими ресурсами
 
-Для цього способу достатньо Python 3.10 або новішого. Розмісти вихідні ZIP поруч із папкою проєкту. Виконай команди з кореня репозиторію. Для результату вкажи нову або порожню папку.
+Використай Python 3.10+, .NET SDK 8.0.408, бібліотеки гри та оригінальні ZIP ядра 0.3.2 і Bridge 100.3.1. Розмісти ZIP поруч із папкою проєкту. Для результату вибери нову папку поза грою. Команди виконуються з кореня проєкту.
 
 ```powershell
+$managed = "D:\Games\Derail Valley\DerailValley_Data\Managed"
 python tools/verify_network_release.py
-python tools/package_032.py --review ../Catenary-DC-OWC-R3-UMM.zip --bridge ../Derail-Valley-Catenary-DC-2WE3-Bridge-100.3.1.zip --output artifacts/release-0.3.2
+python tools/package_033.py --core ../Derail-Valley-Catenary-DC-0.3.2.zip --bridge ../Derail-Valley-Catenary-DC-2WE3-Bridge-100.3.1.zip --managed "$managed" --output artifacts/release-0.3.3
 ```
 
-Сценарій звіряє SHA-256 обох архівів, контрольну суму мережі та склад готового ядра. Змінюються тільки `info.json`, `build-info.json` і `Scenery/README.md`. Пакет Bridge копіюється без змін. Перевіряй версію в UMM. У перевіреній DLL лишився старий запис журналу 0.3.0.
+Для складання без доступу до NuGet можна додати `--source` зі шляхом до локальної папки пакетів. Скрипт перевіряє обидва ZIP за SHA-256, звіряє мережу, збирає DLL у тимчасовій папці та перевіряє її контрольну суму. Для офіційної пари 0.3.3 і 100.3.1 перевірено всі 10 викликів Bridge до API ядра. Скрипт залишає незмінним оригінальний ZIP Bridge й окремо фіксує в `release.json` хеш ядра, проти якого збирався Bridge.
+
+Контрольна сума DLL залежить від компілятора та версій бібліотек. Якщо отримав іншу DLL або змінив код, збери відповідний Bridge й запакуй нову пару за [інструкцією для розробників](../compat/Legacy2WE3/README_UK.md). Для змін у геометрії потрібен новий експорт Unity.
 
 ### Карта
 
@@ -21,7 +24,7 @@ python tools/package_032.py --review ../Catenary-DC-OWC-R3-UMM.zip --bridge ../D
 
 ```sh
 python tools/maps/map032.py . artifacts/maps
-pdftocairo -scale-to 3394 -x 17 -y 0 -W 3360 -H 2400 -png -singlefile artifacts/maps/Catenary-DC-Network-Map-0.3.2-EN.pdf artifacts/maps/Catenary-DC-Network-Map-0.3.2-EN
+pdftocairo -scale-to 3394 -x 17 -y 0 -W 3360 -H 2400 -png -singlefile artifacts/maps/Catenary-DC-Network-Map-0.3.3-EN.pdf artifacts/maps/Catenary-DC-Network-Map-0.3.3-EN
 ```
 
 ### Нова компіляція

@@ -1,6 +1,10 @@
 # External scenery
 
-Catenary DC 0.3.2 includes all 57 layouts in the core bundle, including CW–OWC and IMW–FF. Leave this directory free of JSON files for the release network. Back up older `scenery_*.json` files outside the installed mod. This includes files from previous reviews and station tests.
+Catenary DC 0.3.3 includes all 57 layouts in the core bundle, including CW–OWC and IMW–FF. Leave this directory free of JSON files for the release network. Back up older `scenery_*.json` files outside the installed mod. This includes files from previous reviews and station tests.
+
+## Side conductor rails
+
+Use Ctrl+F10 → Derail Valley Catenary DC to change the 1,100 V rails. The station switches also apply to overrides named `scenery_SM.json`, `scenery_IME.json`, `scenery_MF-Industrial.json` and `scenery_GF.json`. Matching ignores case. Only the master switch affects rails in files with other names. Reload the world after changing settings.
 
 ## For scenery authors
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.3 · Optional 1,100 V side conductor rails
+
+- Added a master switch and individual controls for Steel Mill (SM), Iron Mine East (IME), Machine Factory (MF) and Goods Factory (GF). Open **Ctrl+F10 → Derail Valley Catenary DC** and reload the world after making changes.
+- All side rails are enabled by default. The core saves the station choices, including when the master switch is off. Settings from 0.3.2 and SideRails R1 remain compatible.
+- Disabling rails removes their electrical contact, end sections and dedicated supports. The full network has 1,160 side rail sections and 898 removable supports. All 5,903 overhead sections, platform arches and pantograph boards remain, including the shared signpost at GF.
+- Marked the four stations on the [network map](docs/Catenary-DC-Network-Map-0.3.3-EN.pdf). Routes, overhead feeds and the 13 neutral sections are unchanged.
+- Rebuilt the core as 0.3.3. The startup log now uses the version shown in Unity Mod Manager. Vehicle Bridge 100.3.1 and the locomotive models need no update.
+
+[Release notes and downloads](docs/RELEASE_0.3.3.md)
+
 ## 0.3.2 · Vehicle Bridge 100.3.1 unchanged
 
 ### City West to Oil Well Central
@@ -31,7 +41,7 @@
 ### Release files
 
 - Updated 33 of 57 layouts. The network grew from 19,088 to 20,056 objects and from 6,736 to 7,063 conductor spans. There are now 15 substations. Side-rail geometry is unchanged.
-- Added an [English map](docs/Catenary-DC-Network-Map-0.3.2-EN.pdf) with all 13 active neutral sections and an OWC inset. O identifies the restored IMW–FF separation. C and J remain unused.
+- Added an English map with all 13 active neutral sections and an OWC inset. O identifies the restored IMW–FF separation. C and J remain unused.
 - Retained the tested core DLL, equipment models and Vehicle Bridge 100.3.1. The bridge still accepts core 0.3.1 or later. Packaging now selects release notes by core version and checks that minimum separately from the installed version. Fresh source builds read the startup version from UMM.
 
 [Release notes and downloads](docs/RELEASE_0.3.2.md)

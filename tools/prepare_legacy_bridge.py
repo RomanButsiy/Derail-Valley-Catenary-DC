@@ -20,7 +20,7 @@ BRIDGE_ID = 'Catenary-DC'
 BUILD_FIX_REVISION = 'legacy2we3-upstream.4'
 LEGACY_LANGUAGE_VERSION = '14.0'
 BRIDGE_VERSION = '100.3.1'
-# UMM interprets this as a minimum. The 100.3.1 controller also runs on the 0.3.2 network.
+# UMM interprets this as a minimum. Bridge 100.3.1 uses the same API 1 on cores 0.3.1 to 0.3.3.
 MIN_CORE_VERSION = '0.3.1'
 DEFAULT_REVISION = 'cb40e49'
 UPSTREAM_REVISIONS = {

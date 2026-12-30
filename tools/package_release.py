@@ -23,6 +23,12 @@ COMMON = {'info.json', 'build-info.json', 'LICENSE_CC0.txt', 'LICENSE_MIT.txt', 
 CORE_FILES = COMMON | {'CatenaryDC.dll', 'catenary', 'catenary_parts', 'network.json', 'Scenery/README.md'}
 BRIDGE_FILES = COMMON | {'electric_sim.dll', 'preparation.json', MANUAL}
 
+# 100.3.1 was compiled against the earlier API 1 core. These are the exact
+# binaries checked against the ten imported methods for the 0.3.3 release.
+CORE_033 = 'eb9098585d26a16f9f45781d8fb25a99176147c647d87c9bce3eb577ee4d623a'
+BRIDGE_100_3_1 = 'c9d6d68d9d72468c8936cf6cdb060db2ad851ae4ed52254462b84ec1f22898b3'
+BRIDGE_REFERENCE = '40e18bc95ca3bb6ebc97757a8dd326a901782cf91c81446853783db4bc57bebf'
+
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -51,7 +57,7 @@ def check_hash(folder, name, expected):
     require(sha(folder/name) == expected, 'Build receipt hash mismatch: ' + name)
 
 
-def validate(core, bridge):
+def validate(core, bridge, *, bridge_archive=None):
     inventory(core, CORE_FILES)
     inventory(bridge, BRIDGE_FILES)
     ci, bi = load(core/'info.json'), load(bridge/'info.json')
@@ -82,7 +88,15 @@ def validate(core, bridge):
         check_hash(core, name, cb[key])
     check_hash(bridge, MANUAL, sha(ROOT/'docs'/MANUAL))
     check_hash(bridge, 'electric_sim.dll', bb['controller_sha256'])
-    require(bb['core_sha256'] == cb['core_sha256'], 'Bridge was built against a different core DLL.')
+    if bb['core_sha256'] != cb['core_sha256']:
+        require(ci['Version'] == '0.3.3' and bi['Version'] == '100.3.1'
+                and cb.get('assembly_api_version') == 1 and cb['core_sha256'] == CORE_033
+                and bb['core_sha256'] == BRIDGE_REFERENCE and bridge_archive is not None
+                and sha(bridge_archive) == BRIDGE_100_3_1,
+                'Bridge was built against a different core DLL.')
+        with zipfile.ZipFile(bridge_archive) as original:
+            require(all(original.read('Derail-Valley-Catenary-DC-2WE3-Bridge/'+n) ==
+                        (bridge/n).read_bytes() for n in BRIDGE_FILES), 'Changed 100.3.1 Bridge.')
     require(load(core/'network.json') == load(ROOT/'config/network.json'), 'Unexpected network profile in release core.')
     for folder in (core, bridge):
         for name in ('LICENSE_CC0.txt', 'LICENSE_MIT.txt', 'NOTICE.md'):
@@ -108,7 +122,7 @@ def package(core, bridge, output, *, bridge_archive=None):
         require(output != source and source not in output.parents and output not in source.parents,
                 'Release output must be separate from both ready folders.')
     require(not output.exists() or (output.is_dir() and not any(output.iterdir())), 'Output must be new or empty.')
-    version, cb, bb = validate(core, bridge)
+    version, cb, bb = validate(core, bridge, bridge_archive=bridge_archive)
     output.mkdir(parents=True, exist_ok=True)
     components = []
     for source, files, name in [(core, CORE_FILES, 'Derail-Valley-Catenary-DC'),
@@ -150,7 +164,8 @@ def package(core, bridge, output, *, bridge_archive=None):
         pass
     report = dict(version=version, bridge_version=BRIDGE_VERSION, ccl_ocs_version='1.2.1', manual_sha256=sha(output/MANUAL), upstream_commit=UPSTREAM, packaging_checkout_commit=commit,
                   packaging_checkout_dirty=dirty, core_sha256=cb['core_sha256'],
-                  bridge_min_core_version=MIN_CORE_VERSION,
+                  bridge_min_core_version=MIN_CORE_VERSION, bridge_reference_core_sha256=bb['core_sha256'],
+                  bridge_reused=bridge_archive is not None,
                   core_binary_version=cb.get('reused_core_version', version),
                   controller_sha256=bb['controller_sha256'], scenery_revision=cb['scenery_revision'],
                   components=components, ccl_and_vehicle_models_included=False,

@@ -1,5 +1,9 @@
 # Test boundaries
 
+## Side conductor rails
+
+The [0.3.3 settings test](../docs/SIDE_RAILS_UK.md) loads the compiled Release DLL, the six CSV tables and all 57 layouts. It verifies migration of existing settings, all 32 switch combinations, saved station choices, order of spatial indexing and retention of overhead wires, platform arches and the shared GF signpost. It runs outside Unity. Check the UMM controls and physical pickup in a game session.
+
 ## CCL pantograph contact
 
 Run the importer tests with .NET SDK 10. The 1.2.1 ZIP is distributed under tag `v1.2.0`. Its source revision is `8432b09d33676f7b7591440026f536698aec7d99`.

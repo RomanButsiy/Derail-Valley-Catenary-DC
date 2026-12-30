@@ -227,7 +227,11 @@ public partial class overhead_equipment
             _system._loaded_bundles.Add(catenary);
             _system.load_selected_scenery(catenary);
 #if DEBUG        
-            _system.load_scenery_from_file();   
+            _system.load_scenery_from_file();
+#else
+            // Keep the Debug authoring workspace complete, including generated wire arrows.
+            if (editor_settings.instance != null)
+                _system.apply_side_rail_options(editor_settings.instance.side_rails);
 #endif
             if (_system._scenery_changed)
                 _system.reconstruct_tree();

@@ -1,0 +1,11 @@
+Catenary DC 0.3.3 | Optional side conductor rails
+
+You can now turn off the 1,100 V side rails at Steel Mill, Iron Mine East, Machine Factory and Goods Factory.
+
+Press Ctrl+F10 and open Derail Valley Catenary DC. If you only drive the WE-4U, uncheck “Enable side conductor rails (1,100 V)” to remove them everywhere. To clear just Steel Mill, keep the main switch enabled and uncheck “Steel Mill (SM)”.
+
+Reload the world to apply the change. All rails are enabled by default. Your station choices are saved even when the main switch is off.
+
+Disabled rails and their dedicated supports disappear, and the 2WE3 loses side pickup there. Overhead power remains unchanged. Yellow check marks on the updated map show the four stations.
+
+Upgrading from 0.3.2? Replace only the core. Keep your settings.json, Vehicle Bridge 100.3.1 and locomotive models.

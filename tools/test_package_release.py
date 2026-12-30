@@ -102,6 +102,15 @@ class ReleaseTests(unittest.TestCase):
             self.package()
         self.assertFalse(self.output.exists())
 
+    def test_api_number_does_not_authorize_arbitrary_bridge_reuse(self):
+        self.change(self.core/'build-info.json', assembly_api_version=1)
+        self.change(self.bridge/'build-info.json', core_sha256=release.BRIDGE_REFERENCE)
+        archive = self.root/'unverified.zip'
+        release.make_zip(self.bridge, release.BRIDGE_FILES, archive, 'Derail-Valley-Catenary-DC-2WE3-Bridge')
+        with self.assertRaisesRegex(ValueError, 'different core'):
+            release.package(self.core, self.bridge, self.output, bridge_archive=archive)
+        self.assertFalse(self.output.exists())
+
     def test_changed_binaries_or_bundles_rejected(self):
         for folder, name in ((self.core, 'CatenaryDC.dll'), (self.core, 'catenary'), (self.core, 'catenary_parts'),
                               (self.bridge, 'electric_sim.dll')):

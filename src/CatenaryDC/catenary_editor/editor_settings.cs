@@ -9,6 +9,7 @@ using UnityModManagerNet;
 
 using CatenaryDC.catenary;
 using CatenaryDC.Api;
+using CatenaryDC.Configuration;
 
 using static UnityModManagerNet.UnityModManager;
 
@@ -20,11 +21,14 @@ public struct stored_settings
     public float load_limit_factor, voltage_drop_factor; 
     [JsonProperty]
     public int   rendering_distance;
+    [JsonProperty]
+    internal SideRailOptions? side_rails;
 }
 
 public class editor_settings: ModSettings, IDrawable
 {
 
+    internal SideRailOptions side_rails { get; private set; } = new();
     private int _last_redering_distance = -1;
     
     [Draw("Substation load limit multiplier (restart game to apply)")]
@@ -173,7 +177,8 @@ public class editor_settings: ModSettings, IDrawable
                 load_limit_factor   = _load_limit_factor,
                 voltage_drop_factor = _voltage_drop_factor,
 
-                rendering_distance  = _OCS_rendering_distance
+                rendering_distance  = _OCS_rendering_distance,
+                side_rails          = this.side_rails
             }, Formatting.Indented
         );
         File.WriteAllText(Path.Combine(mod.Path, "settings.json"), raw_settings);
@@ -193,6 +198,25 @@ public class editor_settings: ModSettings, IDrawable
     }
 #endif
     
+#if !DEBUG
+    private void draw_side_rails()
+    {
+        var rails = side_rails;
+        rails.enabled = UnityEngine.GUILayout.Toggle(rails.enabled, "Enable side conductor rails (1,100 V)");
+        UnityEngine.GUILayout.Label("Applies on next world load. Disabled rails provide no power. Overhead wires stay in place.");
+        bool wasEnabled = UnityEngine.GUI.enabled;
+        try
+        {
+            UnityEngine.GUI.enabled = wasEnabled && rails.enabled;
+            rails.SM = UnityEngine.GUILayout.Toggle(rails.SM, "Steel Mill (SM)");
+            rails.IME = UnityEngine.GUILayout.Toggle(rails.IME, "Iron Mine East (IME)");
+            rails.MF = UnityEngine.GUILayout.Toggle(rails.MF, "Machine Factory (MF)");
+            rails.GF = UnityEngine.GUILayout.Toggle(rails.GF, "Goods Factory (GF)");
+        }
+        finally { UnityEngine.GUI.enabled = wasEnabled; }
+    }
+#endif
+
     public static void set_up(ModEntry mod)
     {
         if (instance == null)
@@ -212,7 +236,8 @@ public class editor_settings: ModSettings, IDrawable
 				_load_limit_factor      = (current_settings.load_limit_factor   > 0.0f) ? current_settings.load_limit_factor   : 1.0f,
 				_voltage_drop_factor    = (current_settings.voltage_drop_factor > 0.0f) ? current_settings.voltage_drop_factor : 1.0f,
                 _OCS_rendering_distance = (current_settings.rendering_distance  >= overhead_equipment.minimum_redering_distance) 
-                                        ?  current_settings.rendering_distance : 500
+                                        ?  current_settings.rendering_distance : 500,
+                side_rails = current_settings.side_rails ?? new SideRailOptions()
 			};
             instance.OnChange();
             load_limit_factor   = instance._load_limit_factor;
@@ -227,6 +252,9 @@ public class editor_settings: ModSettings, IDrawable
                 {
                     UnityEngine.GUI.enabled = wasEnabled && !overhead_equipment.authoring_busy;
                     instance.Draw(m);
+#if !DEBUG
+                    instance.draw_side_rails();
+#endif
                 }
                 finally { UnityEngine.GUI.enabled = wasEnabled; }
             };

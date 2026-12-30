@@ -1,4 +1,4 @@
-"""Render the English 0.3.2 network diagram from a source checkout.
+"""Render the English 0.3.2 or 0.3.3 network diagram from a source checkout.
 
 Usage: python map032.py REPO OUTPUT_DIRECTORY
 The bundled standard_tracks.json.gz contains only the station/track context
@@ -18,10 +18,24 @@ repo, out = map(Path, sys.argv[1:])
 out.mkdir(exist_ok=True, parents=True)
 cat = repo/'unity_project/Assets/Catenary'
 version = json.loads((repo/'info.json').read_bytes())['Version']
-assert version == '0.3.2'
-rows = [row for p in sorted((cat/'Scenery').glob('scenery_*.json')) for row in json.loads(p.read_bytes())]
+assert version in {'0.3.2', '0.3.3'}
+optional_rails = version == '0.3.3'
+layouts = {p.stem: json.loads(p.read_bytes()) for p in sorted((cat/'Scenery').glob('scenery_*.json'))}
+assert len(layouts) == 57
+rows = [row for layout in layouts.values() for row in layout]
 feed = {r['map_location']:r['supply_voltage'] for r in rows if 'map_location' in r}
 assert len(rows)==20056 and len(feed)==15 and 'FF1500' not in feed
+# Identify side rails by conductor type. The 1,100 V GF trolley wire stays live.
+rail_stations = set()
+if optional_rails:
+    counts = {}
+    for name, layout in layouts.items():
+        rails = [row for row in layout if row.get('wire_type') in ('side_rail', 'termination_rail')]
+        if rails:
+            assert all(feed[r['substation']] == 1100 for r in rails)
+            counts[name] = len(rails)
+    assert counts == {'scenery_SM':269, 'scenery_IME':163, 'scenery_MF-Industrial':613, 'scenery_GF':115}
+    rail_stations = {name.removeprefix('scenery_').split('-')[0] for name in counts}
 tracks = json.loads(gzip.decompress(Path(__file__).with_name('standard_tracks.json.gz').read_bytes()))
 with (cat/'wires.csv').open() as fp:
     tail = {r['Type']:4 if r['IsEndAnchor'].lower()=='true' else 0 for r in csv.DictReader(fp)}
@@ -94,8 +108,9 @@ W,H=1600,1143
 w,h=landscape(A3)
 sf=h/H
 c=Canvas(str(out/f'Catenary-DC-Network-Map-{version}-EN.pdf'),pagesize=(w,h),invariant=1,pageCompression=1)
-c.setTitle('Catenary DC 0.3.2 | Derail Valley electrification')
-c.setSubject('Standard network, 13 neutral sections and Oil Well Central track diagram')
+c.setTitle(f'Catenary DC {version} | Derail Valley electrification')
+c.setSubject('Standard network, 13 neutral sections and Oil Well Central track diagram'
+             + (', with optional 1,100 V side conductor rails' if optional_rails else ''))
 c.setAuthor('RomanButsiy · Derail Valley Catenary DC')
 c.setCreator('Catenary DC · Network map')
 c.setFillColor(HexColor(cream));c.rect(0,0,w,h,fill=1,stroke=0)
@@ -129,12 +144,16 @@ def label(x,y,t,size,font='R',col=ink,align='left',halo=None):
 def code(x,y,letter,fg,bg,r=9.8):
     dot(x,y,r,bg)
     label(x,y+4.25,letter,12.4,'B',fg,'mid')
+def rail_check(x,y):
+    rect(x-7.5,y-7.5,15,15,navy)
+    rect(x-6.2,y-6.2,12.4,12.4,amber)
+    pathlines([[(x-3.6,y),(x-1.1,y+2.6),(x+3.6,y-3.1)]],navy,2)
 def loc(x,z):
     return 5.4+x/18,1019.75-z/18
 c.setLineCap(1);c.setLineJoin(1)
 label(36,39,'CATENARY DC',16,'B',teal)
 label(34,91,'Derail Valley electrification',41,'B')
-label(1564,50,'NETWORK MAP   /   v0.3.2',18,'M',teal,'right')
+label(1564,50,f'NETWORK MAP   /   v{version}',18,'M',teal,'right')
 label(1564,85,'Standard map  ·  DC traction power',17,'R',minor,'right')
 rule(36,106,1564,106)
 rect(36,121,895,870,navy)
@@ -164,7 +183,9 @@ for a,b,x,z,dx,dy in stations:
     if a=='OWC':
         dot(x,y,8,navy,water,1.5)
     dot(x,y,3.4,navy,col,1.45)
-    label(x+dx,y+dy,a,14.5,'B',col,align,navy)
+    label_width=label(x+dx,y+dy,a,14.5,'B',col,align,navy)
+    if a in rail_stations:
+        rail_check(x+dx+(label_width+13)*(1 if align=='left' else -1),y+dy-5.4)
     label(x+dx,y+dy+15.5,b,12.1,'R','#b6caca' if pale else '#e0ede9',align,navy)
 label(62,150,'N',12.2,'B',white,'mid')
 rule(62,157,62,179,white,1.45);pathlines([[(58,165),(62,157),(66,165)]],white,1.35)
@@ -223,13 +244,23 @@ for i,(letter,_,_,_,_,name,sources) in enumerate(markers):
     w2=label(right,y+4.7,sources,13.1,'M',minor,'right')
     assert left+38+w1+15 < right-w2
     rule(left,y+17.5,right,y+17.5,line,.64)
-label(left,990,'Changes since 0.3.1',17,'B')
-for j,t in enumerate(['O marks the restored Iron Mine West – Food Factory link.',
-                      'HB now feeds the line past former J to I and the GF yard gap.',
-                      'From City West, take the direct leg of the wye to Oil Well Central.']):
-    assert label(left,1017+26*j,t,14.2,'R',minor)<602
+if optional_rails:
+    rail_check(left+8,985)
+    label(left+29,991,'Optional side conductor rails',18.5,'B')
+    label(right,990,'1,100 V DC',14.5,'M',teal,'right')
+    notes = ['Side rails are on by default at SM, IME, MF and GF.',
+             'Press Ctrl+F10 and open Derail Valley Catenary DC to switch them off by station',
+             'or everywhere. Reload the world to apply changes. Overhead power is unchanged.']
+else:
+    label(left,990,'Changes since 0.3.1',17,'B')
+    notes = ['O marks the restored Iron Mine West – Food Factory link.',
+             'HB now feeds the line past former J to I and the GF yard gap.',
+             'From City West, take the direct leg of the wye to Oil Well Central.']
+for j,t in enumerate(notes):
+    note_width = label(left,1017+26*j,t,14.2,'R',minor)
+    assert note_width < right-left
 rule(36,1100,right,1100)
-label(36,1125,'Catenary DC v0.3.2  ·  Release wire geometry and standard-map track survey',12.7,'R',minor)
+label(36,1125,f'Catenary DC v{version}  ·  Release wire geometry and standard-map track survey',12.7,'R',minor)
 label(right,1125,'Original electrification by Knsgf  ·  Network expansion by RomanButsiy',12.7,'R',minor,'right')
 c.showPage()
 c.save()

@@ -2,31 +2,32 @@
 
 Catenary DC adds overhead wires, powered side rails and neutral sections to the standard **Derail Valley** map. The core provides the network. The optional Vehicle Bridge connects the 2WE3 and WE-4U (EU07) to it.
 
-[Downloads](https://github.com/RomanButsiy/Derail-Valley-Catenary-DC/releases) · [0.3.2 release notes](docs/RELEASE_0.3.2.md) · [Changelog](CHANGELOG.md) · [Встановлення українською](docs/INSTALL_RELEASE_UK.md)
+[Downloads](https://github.com/RomanButsiy/Derail-Valley-Catenary-DC/releases) · [0.3.3 release notes](docs/RELEASE_0.3.3.md) · [Changelog](CHANGELOG.md) · [Встановлення українською](docs/INSTALL_RELEASE_UK.md)
 
-## New in 0.3.2
+## New in 0.3.3 · Optional 1,100 V side rails
 
-**Upgrading from 0.3.1 or an OWC test build?** Replace the core only. Keep Vehicle Bridge **100.3.1** if installed. Move old scenery overrides outside the mod before starting the game.
+**Upgrading from 0.3.2 or SideRails R1?** Replace only the core. Keep Vehicle Bridge **100.3.1**, the locomotive models and your core `settings.json`. All rails start enabled unless you already changed them in R1.
 
-| Route | What to expect |
-| --- | --- |
-| **City West → Oil Well Central** | Take the direct leg of the wye. The route to Steel Mill stays live and the third leg stays unwired. At OWC, use **track 2** for continuous overhead. On **A1L** at platform 1, lower the pantograph at the sign before the water tower. Raise it at the next sign beyond the gap. |
-| **Iron Mine West → Food Factory** | Overhead returns through the tunnel and serves IMW passenger track B8L. Neutral section **O** separates the Iron Mine West and Goods Factory feeds. Goods Factory now supplies the former Food Factory district. Watch for the separate wire gap near FF. |
-| **Harbor → Goods Factory** | The line stays live through former neutral section **J**. Harbor supplies the mine route up to neutral **I** and the GF station approach up to the signed wire gap before the 1,100 V yard. |
+Press **Ctrl+F10** and open **Derail Valley Catenary DC**.
+
+- **Driving only the WE-4U?** Clear **Enable side conductor rails (1,100 V)** to remove all side rails.
+- **Want a clearer view at Steel Mill?** Leave the main switch on and uncheck **Steel Mill (SM)**. Iron Mine East (IME), Machine Factory (MF) and Goods Factory (GF) have separate checkboxes too.
+
+**Reload the world** to apply changes. Turning the main switch off preserves your station choices. Disabled rails, their ends and dedicated supports disappear. A 2WE3 can no longer draw power through its side collector there. The overhead wires and their voltages stay the same, including the 1,100 V trolley wire at GF.
 
 ## Network map
 
-[Open the full-size PNG](docs/Catenary-DC-Network-Map-0.3.2-EN.png) · [Download the vector PDF](docs/Catenary-DC-Network-Map-0.3.2-EN.pdf)
+[Open the full-size PNG](docs/Catenary-DC-Network-Map-0.3.3-EN.png) · [Download the vector PDF](docs/Catenary-DC-Network-Map-0.3.3-EN.pdf)
 
-[![Standard network with DC voltages, 13 neutral sections and an Oil Well Central track diagram](docs/Catenary-DC-Network-Map-0.3.2-EN.png)](docs/Catenary-DC-Network-Map-0.3.2-EN.pdf)
+[![Standard network with DC voltages, 13 neutral sections and an Oil Well Central track diagram](docs/Catenary-DC-Network-Map-0.3.3-EN.png)](docs/Catenary-DC-Network-Map-0.3.3-EN.pdf)
 
-The letters mark **neutral sections** where the wire continues without power. The original lettering is preserved, so C and J are unused. At a **physical gap**, the wire ends. Follow the trackside signs in both directions. The overview simplifies short gaps and individual sidings.
+Yellow check marks identify stations with optional side rails. The map shows the default network. The letters mark **neutral sections** where the wire continues without power. The original lettering is preserved, so C and J are unused. At a **physical gap**, the wire ends. Follow the trackside signs in both directions. The overview simplifies short gaps and individual sidings.
 
 ## Installation
 
 1. Close the game. Back up your settings and move previous copies of `Derail-Valley-Catenary-DC` outside `Mods`. Old `Scenery/scenery_*.json` files override the bundled layouts. Remove Knsgf’s original `Catenary-DC` and any older bridge from `Mods` to avoid a duplicate mod ID.
-2. Install **`Derail-Valley-Catenary-DC-0.3.2.zip`** with [Unity Mod Manager](https://www.nexusmods.com/site/mods/21) 0.27.3 or later. Check that **Derail Valley Catenary DC** shows **0.3.2** in UMM.
-3. For either locomotive below, install **`Derail-Valley-Catenary-DC-2WE3-Bridge-100.3.1.zip`** once. Add Language Helper, Custom Car Loader and the chosen model. The [release notes](docs/RELEASE_0.3.2.md) list the individual downloads.
+2. Install **`Derail-Valley-Catenary-DC-0.3.3.zip`** with [Unity Mod Manager](https://www.nexusmods.com/site/mods/21) 0.27.3 or later. Check that **Derail Valley Catenary DC** shows **0.3.3** in UMM. Restore your backed-up `settings.json` to the core folder before starting the game.
+3. For either locomotive below, install **`Derail-Valley-Catenary-DC-2WE3-Bridge-100.3.1.zip`** once. Add Language Helper, Custom Car Loader and the chosen model. The [release notes](docs/RELEASE_0.3.3.md) list the individual downloads.
 
 ### Electric locomotives
 
@@ -34,6 +35,14 @@ The letters mark **neutral sections** where the wire continues without power. Th
 - **WE-4U (EU07)** · Install both `EU07` and `EU07Electrics` from [Comrad501’s releases](https://github.com/Comrad501/Dv-WE-4U/releases), plus DV Custom Licenses and [CCL-OCS 1.2.1](https://github.com/Knsgf/CCL-OCS/releases/download/v1.2.0/CatenaryForCCL.zip). Use 0.2.3 for regular play or 0.3.2 for VR testing.
 
 In **Ctrl+F10**, the bridge offers **Omnipresent electricity** for power anywhere and **Supply voltage override** for nominal voltage while a collector touches a conductor. Both default to off. Electricity metering and career charges continue with either option enabled.
+
+## Route notes
+
+| Route | What to expect |
+| --- | --- |
+| **City West → Oil Well Central** | Take the direct leg of the wye. The route to Steel Mill stays live and the third leg stays unwired. At OWC, use **track 2** for continuous overhead. On **A1L** at platform 1, lower the pantograph at the sign before the water tower. Raise it at the next sign beyond the gap. |
+| **Iron Mine West → Food Factory** | Overhead returns through the tunnel and serves IMW passenger track B8L. Neutral section **O** separates the Iron Mine West and Goods Factory feeds. Goods Factory now supplies the former Food Factory district. Watch for the separate wire gap near FF. |
+| **Harbor → Goods Factory** | The line stays live through former neutral section **J**. Harbor supplies the mine route up to neutral **I** and the GF station approach up to the signed wire gap before the 1,100 V yard. |
 
 ## Other routes and yards
 
